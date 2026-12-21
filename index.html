@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>启超随身助理 - 离网太阳能业务助手</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans SC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind 自定义主题配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              50: '#f0f4f8',
+              100: '#d9e2ec',
+              200: '#bcccdc',
+              500: '#24527a',
+              600: '#1b4162',
+              700: '#14324d',
+              800: '#0f253a',
+              900: '#0a1928',
+            },
+            solar: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+            }
+          },
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 隐藏滚动条但保留滚动能力，适配移动端与折叠屏 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 平滑动画 */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+    /* 高亮搜索关键词 */
+    mark.hl {
+      background-color: #ffedd5;
+      color: #c2410c;
+      padding: 0 3px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    /* 适配 iOS/Android 底部安全区 */
+    .pb-safe {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="bg-[#f4f6f9] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== 顶部状态栏 ==================== -->
+  <header class="sticky top-0 z-30 bg-navy-800 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- 品牌标识与标题 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-solar-500 flex items-center justify-center shadow-inner shrink-0">
+          <!-- 太阳能图标 SVG -->
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M12 8a4 4 0 100 8 4 4 0 000-8z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-wide truncate leading-tight">启超随身助理</h1>
+          <p id="liveClock" class="text-[11px] sm:text-xs text-navy-200 truncate">加载时间中...</p>
+        </div>
+      </div>
+
+      <!-- 右侧操作按钮组 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="openBackupBtn" title="导出备份 JSON" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-700 hover:bg-navy-600 text-xs font-medium text-navy-100 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          备份
+        </button>
+        <button id="openPushSettingsBtn" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-solar-500 hover:bg-solar-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span>微信推送设置</span>
+          <span id="tokenStatusDot" class="w-2 h-2 rounded-full bg-white/50"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主内容区域（折叠屏双栏 / 手机单栏） ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8">
+    <!-- 折叠屏展开态（lg 以上）：左右双栏 7:5；手机单栏：通过底部 Tab 切换 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+
+      <!-- 左侧主栏：口水账速记 + 待办与提醒列表 -->
+      <section id="tabPanelTodos" class="lg:col-span-7 space-y-5">
+
+        <!-- 模块 2：口水账速记与智能拆解区 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-5 bg-solar-500 rounded-full"></span>
+              <h2 class="text-base font-bold text-navy-900">口水账速记 · 智能拆解</h2>
+            </div>
+            <button id="fillSampleBtn" class="text-xs font-semibold text-solar-600 hover:text-solar-500 bg-solar-50 hover:bg-solar-100 px-3 py-1.5 rounded-lg transition active:scale-95">
+              填入示例口水账
+            </button>
+          </div>
+
+          <textarea
+            id="rawNoteInput"
+            rows="3"
+            placeholder="直接输入或用手机语音说口水账，例如：下周二提醒我联系A客户问提灌方案，B客户要寄个样，今天下午三点给C客户回电话，找小王催一下图纸进度，合同下午要签字"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-navy-500 focus:ring-2 focus:ring-navy-500/15 p-3.5 text-sm sm:text-[15px] leading-relaxed text-slate-800 placeholder-slate-400 outline-none transition resize-none"
+          ></textarea>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-slate-500 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5 text-navy-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              支持逗号、分号、换行分隔多条事项，自动提取对象、时间与优先级
+            </p>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <button id="clearRawInputBtn" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium transition active:scale-95">
+                清空
+              </button>
+              <button id="parseBtn" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-sm font-semibold shadow-sm transition active:scale-95">
+                <svg class="w-4 h-4 text-solar-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                一键拆解为待办
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模块 3：待办与提醒列表区 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-5 bg-navy-700 rounded-full"></span>
+              <h2 class="text-base font-bold text-navy-900">待办与提醒清单</h2>
+              <span id="todoTotalBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-navy-50 text-navy-700">0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="clearCompletedBtn" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition">
+                清空已完成
+              </button>
+              <button id="exportJsonBtnMobile" class="sm:hidden text-xs font-medium text-navy-600 bg-navy-50 px-2.5 py-1.5 rounded-lg transition">
+                导出备份
+              </button>
+            </div>
+          </div>
+
+          <!-- 筛选标签 -->
+          <div id="todoFilterTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+            <button data-filter="all" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-navy-800 text-white transition">
+              全部
+            </button>
+            <button data-filter="urgent" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              今日紧急
+            </button>
+            <button data-filter="pending" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              待跟进
+            </button>
+            <button data-filter="done" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              已完成
+            </button>
+          </div>
+
+          <!-- 待办卡片容器 -->
+          <div id="todoListContainer" class="space-y-3">
+            <!-- 由 JS 动态渲染 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧栏：高频问题知识库（私人外脑） -->
+      <section id="tabPanelKb" class="hidden lg:block lg:col-span-5 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 lg:sticky lg:top-20">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-5 bg-solar-500 rounded-full"></span>
+              <div>
+                <h2 class="text-base font-bold text-navy-900 leading-tight">高频问题知识库</h2>
+                <p class="text-[11px] text-slate-500">离网供电 · 太阳能提灌 · 报价话术</p>
+              </div>
+            </div>
+            <button id="openAddKbBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-solar-500 hover:bg-solar-600 text-white text-xs font-semibold shadow-sm transition active:scale-95">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              新增高频问题
+            </button>
+          </div>
+
+          <!-- 搜索/提问框 -->
+          <div class="relative mb-3">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              id="kbSearchInput"
+              type="text"
+              placeholder="搜关键词或提问，如：阴雨天、扬程、防盗、含税..."
+              class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-navy-500 focus:ring-2 focus:ring-navy-500/15 text-sm outline-none transition"
+            />
+            <button id="clearKbSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- 快捷热词 -->
+          <div class="flex flex-wrap items-center gap-1.5 mb-4">
+            <span class="text-[11px] text-slate-400 mr-1">常搜:</span>
+            <button class="kb-hot-tag text-[11px] px-2.5 py-1 rounded-full bg-navy-50 text-navy-700 hover:bg-navy-100 transition" data-kw="阴雨天">阴雨天</button>
+            <button class="kb-hot-tag text-[11px] px-2.5 py-1 rounded-full bg-navy-50 text-navy-700 hover:bg-navy-100 transition" data-kw="扬程">扬程</button>
+            <button class="kb-hot-tag text-[11px] px-2.5 py-1 rounded-full bg-navy-50 text-navy-700 hover:bg-navy-100 transition" data-kw="防盗">防盗</button>
+            <button class="kb-hot-tag text-[11px] px-2.5 py-1 rounded-full bg-navy-50 text-navy-700 hover:bg-navy-100 transition" data-kw="报价">报价</button>
+          </div>
+
+          <!-- 知识卡片列表 -->
+          <div id="kbListContainer" class="space-y-3 max-h-[60vh] lg:max-h-[calc(100vh-280px)] overflow-y-auto no-scrollbar pr-0.5">
+            <!-- 由 JS 动态渲染 -->
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== 手机小屏底部导航切换（折叠屏展开/桌面自动隐藏） ==================== -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 pb-safe shadow-[0_-4px_16px_rgba(15,37,58,0.06)]">
+    <div class="grid grid-cols-2 max-w-md mx-auto">
+      <button id="navTabTodos" class="flex flex-col items-center justify-center py-2.5 text-navy-800 font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span class="text-[11px]">口水账 · 待办</span>
+      </button>
+      <button id="navTabKb" class="flex flex-col items-center justify-center py-2.5 text-slate-400 font-medium transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span class="text-[11px]">高频知识库</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== 弹窗 1：微信推送设置 (PushPlus) ==================== -->
+  <div id="pushModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-up">
+      <div class="bg-navy-800 px-5 py-4 flex items-center justify-between text-white">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          微信推送设置 (PushPlus)
+        </h3>
+        <button data-close="pushModal" class="text-navy-200 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed bg-navy-50 rounded-xl p-3">
+          1. 微信搜索并关注公众号 <strong>「pushplus 推送加」</strong>，登录后即可在网页端获取专属 <strong>Token</strong>。<br />
+          2. 粘贴到下方并保存，点击待办卡片上的「推到微信」即可直接发送到你的个人微信，<strong>零封号风险</strong>。
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-navy-900 mb-1.5">PushPlus Token</label>
+          <input id="pushTokenInput" type="text" placeholder="请输入 32 位 Token，例如：a1b2c3d4..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-navy-500 focus:ring-2 focus:ring-navy-500/15 text-sm outline-none" />
+        </div>
+        <div id="pushTestStatus" class="hidden text-xs rounded-xl p-3"></div>
+        <div class="flex items-center gap-2 pt-1">
+          <button id="testPushBtn" class="flex-1 py-2.5 px-3 rounded-xl border border-navy-200 text-navy-700 hover:bg-navy-50 text-xs sm:text-sm font-semibold transition active:scale-95">
+            发送测试消息到微信
+          </button>
+          <button id="savePushTokenBtn" class="flex-1 py-2.5 px-3 rounded-xl bg-solar-500 hover:bg-solar-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+            保存 Token
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 2：编辑待办 ==================== -->
+  <div id="editTodoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-up">
+      <div class="bg-navy-800 px-5 py-4 flex items-center justify-between text-white">
+        <h3 class="font-bold text-base">编辑待办事项</h3>
+        <button data-close="editTodoModal" class="text-navy-200 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="editTodoForm" class="p-5 space-y-3.5">
+        <input type="hidden" id="editTodoId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-navy-900 mb-1">对象（客户/同事）</label>
+            <input id="editTodoTarget" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-navy-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-navy-900 mb-1">优先级</label>
+            <select id="editTodoPriority" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-navy-500 bg-white">
+              <option value="urgent">紧急</option>
+              <option value="important">重要</option>
+              <option value="normal">常规</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-navy-900 mb-1">提醒时间</label>
+          <input id="editTodoTime" type="text" placeholder="如：今天 15:00 / 下周二" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-navy-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-navy-900 mb-1">事项内容</label>
+          <textarea id="editTodoContent" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-navy-500 resize-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="editTodoModal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm text-slate-600 font-medium">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-sm font-semibold">保存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 3：新增高频问题 ==================== -->
+  <div id="addKbModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-up">
+      <div class="bg-navy-800 px-5 py-4 flex items-center justify-between text-white">
+        <h3 class="font-bold text-base">新增高频问题</h3>
+        <button data-close="addKbModal" class="text-navy-200 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="addKbForm" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-navy-900 mb-1">分类</label>
+          <select id="newKbCategory" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-navy-500 bg-white">
+            <option value="选型">选型</option>
+            <option value="报价">报价</option>
+            <option value="售后">售后</option>
+            <option value="话术">话术</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-navy-900 mb-1">客户常问的问题</label>
+          <input id="newKbQuestion" type="text" required placeholder="例如：高海拔低温对锂电池有影响吗？" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-navy-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-navy-900 mb-1">标准答案 / 应对口径</label>
+          <textarea id="newKbAnswer" rows="4" required placeholder="写下你可以直接复制或口述给客户的要点..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-navy-500 resize-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="addKbModal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm text-slate-600 font-medium">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-solar-500 hover:bg-solar-600 text-white text-sm font-semibold">保存到知识库</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 4：模拟微信提醒卡片预览（未配置 Token 时展示） ==================== -->
+  <div id="wechatPreviewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-900/60 backdrop-blur-xs">
+    <div class="bg-[#ededed] rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden animate-fade-up border border-slate-300">
+      <div class="bg-[#2c2c2c] px-4 py-3 flex items-center justify-between text-white">
+        <span class="text-sm font-medium flex items-center gap-2">
+          <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8.5 13.5a1 1 0 100-2 1 1 0 000 2zm7 0a1 1 0 100-2 1 1 0 000 2zM12 2C6.477 2 2 5.91 2 10.733c0 2.747 1.448 5.203 3.71 6.817l-.932 2.796a.5.5 0 00.706.597l3.23-1.615c1.045.286 2.156.44 3.286.44 5.523 0 10-3.91 10-8.735C22 5.91 17.523 2 12 2z"/>
+          </svg>
+          微信服务通知预览
+        </span>
+        <button data-close="wechatPreviewModal" class="text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-3">
+        <!-- 仿微信推送卡片 -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-600">pushplus 推送加 · 启超随身助理</span>
+            <span class="text-[10px] text-slate-400">刚刚</span>
+          </div>
+          <h4 id="previewCardTitle" class="text-sm font-bold text-slate-900"></h4>
+          <p id="previewCardBody" class="text-xs text-slate-600 leading-relaxed whitespace-pre-line"></p>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+            <span>来自：四川启超新能源 业务提醒</span>
+            <span class="text-navy-600 font-medium">查看详情 &gt;</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-600 text-center leading-relaxed px-2">
+          当前尚未配置 PushPlus Token，以上为<strong>演示预览效果</strong>。<br />配置 Token 后即可真实推送到你的个人微信！
+        </p>
+        <button id="goToConfigTokenBtn" class="w-full py-2.5 rounded-xl bg-solar-500 hover:bg-solar-600 text-white text-sm font-semibold shadow-sm transition">
+          去右上角配置 Token
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-navy-900 text-white text-xs sm:text-sm font-medium shadow-lg whitespace-nowrap transition-all"></div>
+
+  <!-- ==================== JavaScript 业务逻辑 ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- 1. 本地存储键名与默认预置数据 ----------
+      const STORAGE_KEYS = {
+        TODOS: 'qichao_todos_v1',
+        KB: 'qichao_kb_v1',
+        TOKEN: 'qichao_pushplus_token_v1'
+      };
+
+      const SAMPLE_RAW_NOTE = '下周二提醒我联系A客户问提灌方案，B客户要寄个样，今天下午三点给C客户回电话，找小王催一下图纸进度，合同下午要签字';
+
+      const DEFAULT_KB = [
+        {
+          id: 'kb-1',
+          category: '选型',
+          question: '高原阴雨天冗余天数怎么答复客户？',
+          answer: '常规野外站点（监控、气象、通信）建议按 3～5 个连续阴雨天设计电池冗余；川西/青藏等高海拔多雾雨或冬季低温区域，建议按 5～7 天并考虑低温放电折减。如果是太阳能提灌，优先建议“蓄水池替代蓄电池”，阴雨天用蓄水池缓冲，综合成本降一半且寿命更长。'
+        },
+        {
+          id: 'kb-2',
+          category: '选型',
+          question: '客户只说“要抽水”，没给扬程怎么追问？',
+          answer: '快速追问 4 个关键数：1) 水源到出水口的垂直高度差（静扬程）；2) 管道总长度及弯头数量（估算沿程损耗）；3) 每天大概需要抽多少方水（或几小时灌完多少亩）；4) 水源类型（河道/深井/蓄水池）与井口直径。把这四个数拿到手，才能精准配水泵和光伏板功率。'
+        },
+        {
+          id: 'kb-3',
+          category: '售后',
+          question: '野外站点防盗防损常见口径有哪些？',
+          answer: '可提供三层防护方案：1) 结构防盗：支架与电池箱使用防拆异形螺丝+地埋/混凝土配重基础；2) 监控定位：关键站点加装低功耗 4G 定位与开箱报警模块；3) 物理防护：电池箱采用防雨防锈双锁设计，并可在设备表面喷涂客户专属单位编号降低转卖价值。'
+        },
+        {
+          id: 'kb-4',
+          category: '话术',
+          question: '含税与不含税报价沟通话术怎么说？',
+          answer: '“张总，我们给您核了两个版本供参考：正式对公走账开 13% 增值税专用发票是这个含税价，售后质保、检测报告和合同权益全部走公司标准流程，适合项目报销和审计；如果您这边是个人自用不需要进项票，不含税会省下税点。不过从长期维保和项目合规来看，更推荐走含税正规合同。”'
+        }
+      ];
+
+      // ---------- 2. 应用状态 ----------
+      let todos = loadJSON(STORAGE_KEYS.TODOS, []);
+      let kbList = loadJSON(STORAGE_KEYS.KB, DEFAULT_KB);
+      let currentFilter = 'all';
+      let currentSearch = '';
+
+      // 初次使用如果待办为空，预置 2 条示例待办方便展示
+      if (todos.length === 0 && !localStorage.getItem('qichao_initialized')) {
+        todos = [
+          {
+            id: genId(),
+            target: 'C客户',
+            content: '给C客户回电话，确认山地提灌泵扬程与管道长度',
+            timeLabel: '今天 15:00',
+            priority: 'urgent',
+            done: false,
+            createdAt: Date.now()
+          },
+          {
+            id: genId(),
+            target: '小王',
+            content: '催一下高原气象站离网供电图纸进度',
+            timeLabel: '待确认时间',
+            priority: 'important',
+            done: false,
+            createdAt: Date.now() - 1000
+          }
+        ];
+        saveTodos();
+        localStorage.setItem('qichao_initialized', '1');
+      }
+
+      // ---------- 3. 工具函数 ----------
+      function genId() {
+        return 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveTodos() {
+        localStorage.setItem(STORAGE_KEYS.TODOS, JSON.stringify(todos));
+      }
+
+      function saveKb() {
+        localStorage.setItem(STORAGE_KEYS.KB, JSON.stringify(kbList));
+      }
+
+      function getToken() {
+        return (localStorage.getItem(STORAGE_KEYS.TOKEN) || '').trim();
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function highlightText(text, keyword) {
+        const safe = escapeHTML(text);
+        if (!keyword) return safe;
+        const escapedKw = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return safe.replace(new RegExp(`(${escapedKw})`, 'gi'), '<mark class="hl">$1</mark>');
+      }
+
+      let toastTimer = null;
+      function showToast(msg, duration = 2400) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), duration);
+      }
+
+      // 实时时钟
+      function updateClock() {
+        const now = new Date();
+        const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][now.getDay()];
+        const m = now.getMonth() + 1;
+        const d = now.getDate();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('liveClock').textContent = `${now.getFullYear()}年${m}月${d}日 ${week} ${hh}:${mm}`;
+      }
+
+      function updateTokenDot() {
+        const dot = document.getElementById('tokenStatusDot');
+        if (getToken()) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-300 ring-2 ring-emerald-400/40';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-white/50';
+        }
+      }
+
+      // ---------- 4. 前端智能规则引擎：拆解口水账 ----------
+      function parseRawNote(text) {
+        // 按逗号、分号、句号、换行分割
+        const segments = text
+          .split(/[，,；;。.\n]+/)
+          .map(s => s.trim())
+          .filter(s => s.length >= 2);
+
+        return segments.map(seg => {
+          // 提取时间词
+          const timePatterns = [
+            /(下下?周[一二三四五六日天]|本?周[一二三四五六日天]|明天|后天|今天|今晚|明早|后天上午)?\s*(早上|上午|中午|下午|晚上)?\s*(\d{1,2}|[一二三四五六七八九十两]{1,2})点半?/,
+            /(下下?周[一二三四五六日天]|本?周[一二三四五六日天]|明天|后天|今天|今晚|明早|月底|月初|下午|上午|晚上)/
+          ];
+          let timeLabel = '待确认时间';
+          for (const pat of timePatterns) {
+            const m = seg.match(pat);
+            if (m && m[0].trim()) {
+              timeLabel = m[0].replace(/\s+/g, '');
+              break;
+            }
+          }
+
+          // 提取对象（客户 / 同事 / 老板 / 总 / 经理 / 小X / 老X）
+          let target = '本人/通用';
+          const targetMatches = [
+            seg.match(/([A-Za-z0-9\u4e00-\u9fa5]{1,3}客户)/),
+            seg.match(/找\s*([\u4e00-\u9fa5A-Za-z]{2,4})/),
+            seg.match(/((?:小|老|大)[\u4e00-\u9fa5])/),
+            seg.match(/([\u4e00-\u9fa5]{1,2}(?:总|经理|哥|姐|工))/)
+          ];
+          for (const tm of targetMatches) {
+            if (tm && tm[1]) {
+              target = tm[1].trim();
+              break;
+            }
+          }
+          if (target === '本人/通用' && /合同|签字|报销|审批/.test(seg)) {
+            target = '内部审批';
+          }
+
+          // 判定优先级
+          let priority = 'normal';
+          if (/急|马上|立刻|今天|签字|三点|3点|截标|今晚/.test(seg)) {
+            priority = 'urgent';
+          } else if (/明天|后天|寄样|样品|图纸|进度|方案|报价|合同|催/.test(seg)) {
+            priority = 'important';
+          }
+
+          // 清理多余前缀词
+          const content = seg.replace(/^(提醒我|记得|帮我记一下)\s*/, '').trim();
+
+          return {
+            id: genId(),
+            target,
+            content,
+            timeLabel,
+            priority,
+            done: false,
+            createdAt: Date.now()
+          };
+        });
+      }
+
+      // ---------- 5. 渲染待办列表 ----------
+      const PRIORITY_META = {
+        urgent: { label: '紧急', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+        important: { label: '重要', cls: 'bg-solar-50 text-solar-600 border-solar-200' },
+        normal: { label: '常规', cls: 'bg-slate-100 text-slate-600 border-slate-200' }
+      };
+
+      function renderTodos() {
+        const container = document.getElementById('todoListContainer');
+        document.getElementById('todoTotalBadge').textContent = todos.filter(t => !t.done).length;
+
+        let filtered = [...todos];
+        if (currentFilter === 'urgent') {
+          filtered = filtered.filter(t => !t.done && t.priority === 'urgent');
+        } else if (currentFilter === 'pending') {
+          filtered = filtered.filter(t => !t.done);
+        } else if (currentFilter === 'done') {
+          filtered = filtered.filter(t => t.done);
+        }
+
+        // 未完成排在前面，按紧急程度排序
+        const rank = { urgent: 0, important: 1, normal: 2 };
+        filtered.sort((a, b) => {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          if (rank[a.priority] !== rank[b.priority]) return rank[a.priority] - rank[b.priority];
+          return b.createdAt - a.createdAt;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-10 px-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/50">
+              <p class="text-sm font-medium text-slate-500">当前筛选下没有待办事项</p>
+              <p class="text-xs text-slate-400 mt-1">在上方输入口水账，或点击「填入示例口水账」试试看</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filtered.map(todo => {
+          const p = PRIORITY_META[todo.priority] || PRIORITY_META.normal;
+          return `
+            <div class="animate-fade-up rounded-2xl border ${todo.done ? 'border-slate-200 bg-slate-50/70 opacity-70' : 'border-slate-200 bg-white hover:border-navy-200'} p-3.5 sm:p-4 transition shadow-[0_1px_3px_rgba(15,37,58,0.03)]">
+              <div class="flex items-start gap-3">
+                <!-- 勾选框 -->
+                <button data-action="toggle" data-id="${todo.id}" class="mt-0.5 w-5 h-5 rounded-md border-2 shrink-0 flex items-center justify-center transition ${todo.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-navy-600'}">
+                  ${todo.done ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                </button>
+
+                <!-- 内容主体 -->
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-navy-50 text-navy-800 text-[11px] font-bold">
+                      ${escapeHTML(todo.target)}
+                    </span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold ${p.cls}">
+                      ${p.label}
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-[11px] text-slate-500 font-medium">
+                      <svg class="w-3 h-3 text-solar-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      ${escapeHTML(todo.timeLabel)}
+                    </span>
+                  </div>
+                  <p class="text-sm text-slate-800 leading-relaxed break-words ${todo.done ? 'line-through text-slate-400' : ''}">
+                    ${escapeHTML(todo.content)}
+                  </p>
+
+                  <!-- 操作按钮行 -->
+                  <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <button data-action="push" data-id="${todo.id}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition active:scale-95">
+                      <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8.5 13.5a1 1 0 100-2 1 1 0 000 2zm7 0a1 1 0 100-2 1 1 0 000 2zM12 2C6.477 2 2 5.91 2 10.733c0 2.747 1.448 5.203 3.71 6.817l-.932 2.796a.5.5 0 00.706.597l3.23-1.615c1.045.286 2.156.44 3.286.44 5.523 0 10-3.91 10-8.735C22 5.91 17.523 2 12 2z"/>
+                      </svg>
+                      推到微信
+                    </button>
+                    <div class="flex items-center gap-1">
+                      <button data-action="edit" data-id="${todo.id}" class="px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-navy-700 hover:bg-slate-100 text-xs font-medium transition">
+                        修改
+                      </button>
+                      <button data-action="delete" data-id="${todo.id}" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-xs font-medium transition">
+                        删除
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ---------- 6. 渲染高频问题知识库 ----------
+      const CAT_COLOR = {
+        '选型': 'bg-navy-50 text-navy-700',
+        '报价': 'bg-solar-50 text-solar-600',
+        '售后': 'bg-emerald-50 text-emerald-700',
+        '话术': 'bg-indigo-50 text-indigo-700'
+      };
+
+      function renderKb() {
+        const container = document.getElementById('kbListContainer');
+        const kw = currentSearch.trim();
+        const filtered = kw
+          ? kbList.filter(item =>
+              item.question.includes(kw) ||
+              item.answer.includes(kw) ||
+              item.category.includes(kw)
+            )
+          : kbList;
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-8 px-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/50">
+              <p class="text-sm font-medium text-slate-500">未找到匹配「${escapeHTML(kw)}」的问答</p>
+              <p class="text-xs text-slate-400 mt-1">可以点右上角「新增高频问题」把它存进你的私人外脑</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filtered.map(item => `
+          <div class="rounded-xl border border-slate-200 bg-slate-50/40 hover:bg-white hover:border-navy-200 p-3.5 transition">
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-md ${CAT_COLOR[item.category] || 'bg-slate-100 text-slate-600'}">
+                ${escapeHTML(item.category)}
+              </span>
+              <button data-kb-delete="${item.id}" class="text-[11px] text-slate-400 hover:text-rose-500 transition">删除</button>
+            </div>
+            <h3 class="text-sm font-bold text-navy-900 mb-1.5 leading-snug">
+              Q：${highlightText(item.question, kw)}
+            </h3>
+            <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed whitespace-pre-line">
+              ${highlightText(item.answer, kw)}
+            </p>
+          </div>
+        `).join('');
+      }
+
+      // ---------- 7. PushPlus 真实推送与演示预览 ----------
+      async function pushToWechat(title, content, tokenOverride) {
+        const token = tokenOverride || getToken();
+        if (!token) {
+          // 未配置 Token，弹出模拟微信卡片预览
+          document.getElementById('previewCardTitle').textContent = title;
+          document.getElementById('previewCardBody').textContent = content;
+          openModal('wechatPreviewModal');
+          return { ok: false, preview: true };
+        }
+
+        try {
+          const res = await fetch('https://www.pushplus.plus/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              token,
+              title,
+              content: content.replace(/\n/g, '<br/>'),
+              template: 'html'
+            })
+          });
+          const data = await res.json();
+          if (data && data.code === 200) {
+            return { ok: true, msg: '已成功推送到你的微信！' };
+          }
+          return { ok: false, msg: (data && data.msg) || '推送失败，请检查 Token 是否正确' };
+        } catch (err) {
+          return { ok: false, msg: '网络请求失败，请检查网络或 Token' };
+        }
+      }
+
+      // ---------- 8. 弹窗控制 ----------
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      }
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+      });
+
+      // 点击遮罩关闭弹窗
+      ['pushModal', 'editTodoModal', 'addKbModal', 'wechatPreviewModal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
+
+      // ---------- 9. 导出 JSON 备份 ----------
+      function exportBackupJSON() {
+        const payload = {
+          app: '启超随身助理',
+          exportedAt: new Date().toISOString(),
+          todos,
+          kbList
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `启超随身助理备份_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('备份 JSON 文件已下载');
+      }
+
+      // ---------- 10. 事件绑定 ----------
+      // 示例口水账
+      document.getElementById('fillSampleBtn').addEventListener('click', () => {
+        document.getElementById('rawNoteInput').value = SAMPLE_RAW_NOTE;
+        showToast('已填入示例口水账，点击「一键拆解」试试');
+      });
+
+      document.getElementById('clearRawInputBtn').addEventListener('click', () => {
+        document.getElementById('rawNoteInput').value = '';
+      });
+
+      // 一键拆解
+      document.getElementById('parseBtn').addEventListener('click', () => {
+        const raw = document.getElementById('rawNoteInput').value.trim();
+        if (!raw) {
+          showToast('请先输入或填入一段口水账');
+          return;
+        }
+        const parsed = parseRawNote(raw);
+        if (parsed.length === 0) {
+          showToast('未识别出有效事项，请换个说法试试');
+          return;
+        }
+        todos = [...parsed, ...todos];
+        saveTodos();
+        renderTodos();
+        document.getElementById('rawNoteInput').value = '';
+        showToast(`成功拆解出 ${parsed.length} 条待办卡片！`);
+      });
+
+      // 筛选标签切换
+      document.getElementById('todoFilterTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-chip');
+        if (!btn) return;
+        currentFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filter-chip').forEach(el => {
+          el.className = 'filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        });
+        btn.className = 'filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-navy-800 text-white transition';
+        renderTodos();
+      });
+
+      // 待办卡片操作代理
+      document.getElementById('todoListContainer').addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        const action = btn.getAttribute('data-action');
+        const todo = todos.find(t => t.id === id);
+        if (!todo) return;
+
+        if (action === 'toggle') {
+          todo.done = !todo.done;
+          saveTodos();
+          renderTodos();
+        } else if (action === 'delete') {
+          todos = todos.filter(t => t.id !== id);
+          saveTodos();
+          renderTodos();
+          showToast('已删除待办');
+        } else if (action === 'edit') {
+          document.getElementById('editTodoId').value = todo.id;
+          document.getElementById('editTodoTarget').value = todo.target;
+          document.getElementById('editTodoPriority').value = todo.priority;
+          document.getElementById('editTodoTime').value = todo.timeLabel;
+          document.getElementById('editTodoContent').value = todo.content;
+          openModal('editTodoModal');
+        } else if (action === 'push') {
+          const pLabel = (PRIORITY_META[todo.priority] || PRIORITY_META.normal).label;
+          const title = `【${pLabel}】${todo.target} - 工作提醒`;
+          const body = `事项：${todo.content}\n提醒时间：${todo.timeLabel}\n优先级：${pLabel}`;
+          btn.disabled = true;
+          const result = await pushToWechat(title, body);
+          btn.disabled = false;
+          if (result.ok) {
+            showToast(result.msg);
+          } else if (!result.preview) {
+            showToast(result.msg);
+          }
+        }
+      });
+
+      // 保存编辑待办
+      document.getElementById('editTodoForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editTodoId').value;
+        const todo = todos.find(t => t.id === id);
+        if (todo) {
+          todo.target = document.getElementById('editTodoTarget').value.trim();
+          todo.priority = document.getElementById('editTodoPriority').value;
+          todo.timeLabel = document.getElementById('editTodoTime').value.trim() || '待确认时间';
+          todo.content = document.getElementById('editTodoContent').value.trim();
+          saveTodos();
+          renderTodos();
+        }
+        closeModal('editTodoModal');
+        showToast('待办已更新');
+      });
+
+      // 清空已完成 & 导出备份
+      document.getElementById('clearCompletedBtn').addEventListener('click', () => {
+        const doneCount = todos.filter(t => t.done).length;
+        if (doneCount === 0) {
+          showToast('没有已完成的待办');
+          return;
+        }
+        todos = todos.filter(t => !t.done);
+        saveTodos();
+        renderTodos();
+        showToast(`已清空 ${doneCount} 条已完成待办`);
+      });
+
+      document.getElementById('openBackupBtn').addEventListener('click', exportBackupJSON);
+      document.getElementById('exportJsonBtnMobile').addEventListener('click', exportBackupJSON);
+
+      // 知识库搜索与热词
+      const kbSearchInput = document.getElementById('kbSearchInput');
+      const clearKbSearchBtn = document.getElementById('clearKbSearchBtn');
+      kbSearchInput.addEventListener('input', () => {
+        currentSearch = kbSearchInput.value;
+        clearKbSearchBtn.classList.toggle('hidden', !currentSearch);
+        renderKb();
+      });
+      clearKbSearchBtn.addEventListener('click', () => {
+        kbSearchInput.value = '';
+        currentSearch = '';
+        clearKbSearchBtn.classList.add('hidden');
+        renderKb();
+      });
+      document.querySelectorAll('.kb-hot-tag').forEach(tag => {
+        tag.addEventListener('click', () => {
+          const kw = tag.getAttribute('data-kw');
+          kbSearchInput.value = kw;
+          currentSearch = kw;
+          clearKbSearchBtn.classList.remove('hidden');
+          renderKb();
+        });
+      });
+
+      // 新增/删除高频问题
+      document.getElementById('openAddKbBtn').addEventListener('click', () => openModal('addKbModal'));
+      document.getElementById('addKbForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const category = document.getElementById('newKbCategory').value;
+        const question = document.getElementById('newKbQuestion').value.trim();
+        const answer = document.getElementById('newKbAnswer').value.trim();
+        if (!question || !answer) return;
+        kbList.unshift({ id: genId(), category, question, answer });
+        saveKb();
+        renderKb();
+        e.target.reset();
+        closeModal('addKbModal');
+        showToast('已添加到高频问题知识库');
+      });
+      document.getElementById('kbListContainer').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-kb-delete]');
+        if (!delBtn) return;
+        const id = delBtn.getAttribute('data-kb-delete');
+        kbList = kbList.filter(k => k.id !== id);
+        saveKb();
+        renderKb();
+        showToast('已删除该条问答');
+      });
+
+      // 微信推送设置弹窗
+      document.getElementById('openPushSettingsBtn').addEventListener('click', () => {
+        document.getElementById('pushTokenInput').value = getToken();
+        document.getElementById('pushTestStatus').classList.add('hidden');
+        openModal('pushModal');
+      });
+      document.getElementById('goToConfigTokenBtn').addEventListener('click', () => {
+        closeModal('wechatPreviewModal');
+        document.getElementById('pushTokenInput').value = getToken();
+        openModal('pushModal');
+      });
+      document.getElementById('savePushTokenBtn').addEventListener('click', () => {
+        const val = document.getElementById('pushTokenInput').value.trim();
+        localStorage.setItem(STORAGE_KEYS.TOKEN, val);
+        updateTokenDot();
+        closeModal('pushModal');
+        showToast(val ? 'PushPlus Token 已保存' : '已清除 Token');
+      });
+      document.getElementById('testPushBtn').addEventListener('click', async () => {
+        const token = document.getElementById('pushTokenInput').value.trim();
+        const statusEl = document.getElementById('pushTestStatus');
+        statusEl.classList.remove('hidden');
+        if (!token) {
+          statusEl.className = 'text-xs rounded-xl p-3 bg-solar-50 text-solar-600';
+          statusEl.textContent = '请先粘贴你的 PushPlus Token 再测试';
+          return;
+        }
+        statusEl.className = 'text-xs rounded-xl p-3 bg-navy-50 text-navy-700';
+        statusEl.textContent = '正在向微信发送测试消息...';
+        const res = await pushToWechat(
+          '启超随身助理 - 连接测试成功',
+          '恭喜！你的 vivo X Fold 5 随身助理已成功连接微信推送。以后每条客户跟进提醒都能直接发到这里。',
+          token
+        );
+        if (res.ok) {
+          statusEl.className = 'text-xs rounded-xl p-3 bg-emerald-50 text-emerald-700';
+          statusEl.textContent = res.msg;
+        } else {
+          statusEl.className = 'text-xs rounded-xl p-3 bg-rose-50 text-rose-700';
+          statusEl.textContent = res.msg;
+        }
+      });
+
+      // 手机小屏底部 Tab 切换
+      const navTodos = document.getElementById('navTabTodos');
+      const navKb = document.getElementById('navTabKb');
+      const panelTodos = document.getElementById('tabPanelTodos');
+      const panelKb = document.getElementById('tabPanelKb');
+
+      navTodos.addEventListener('click', () => {
+        panelTodos.classList.remove('hidden');
+        panelKb.classList.add('hidden');
+        navTodos.className = 'flex flex-col items-center justify-center py-2.5 text-navy-800 font-semibold transition';
+        navKb.className = 'flex flex-col items-center justify-center py-2.5 text-slate-400 font-medium transition';
+      });
+      navKb.addEventListener('click', () => {
+        panelTodos.classList.add('hidden');
+        panelKb.classList.remove('hidden');
+        navKb.className = 'flex flex-col items-center justify-center py-2.5 text-navy-800 font-semibold transition';
+        navTodos.className = 'flex flex-col items-center justify-center py-2.5 text-slate-400 font-medium transition';
+      });
+
+      // ---------- 11. 初始化 ----------
+      updateClock();
+      setInterval(updateClock, 30000);
+      updateTokenDot();
+      renderTodos();
+      renderKb();
+    })();
+  </script>
+</body>
+</html>
