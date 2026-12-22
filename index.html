@@ -25,12 +25,11 @@
       --warn-bg: #fffbeb;
       --ok: #059669;
       --ok-bg: #ecfdf5;
+      --cal: #2563eb;
+      --cal-bg: #eff6ff;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html {
-      font-size: 16px;
-      -webkit-text-size-adjust: 100%;
-    }
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
@@ -38,10 +37,8 @@
       color: var(--text);
       font-size: 15px;
       line-height: 1.45;
-      padding-bottom: 48px;
+      padding-bottom: 56px;
     }
-
-    /* 顶部栏 */
     header {
       background: var(--primary);
       color: #fff;
@@ -65,250 +62,131 @@
     .brand-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
     .header-actions { display: flex; gap: 8px; }
     .h-btn {
-      background: rgba(255,255,255,0.18);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.25);
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
+      background: rgba(255,255,255,0.18); color: #fff;
+      border: 1px solid rgba(255,255,255,0.25); border-radius: 8px;
+      padding: 7px 11px; font-size: 13px; font-weight: 500; cursor: pointer;
     }
+    .container { width: 100%; max-width: 1440px; margin: 0 auto; padding: 12px; }
 
-    /* 主容器 */
-    .container {
-      width: 100%;
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 12px;
-    }
-
-    /* 外屏单屏模式下的切换 Tab */
+    /* 外屏单屏切换栏 */
     .mobile-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       background: #e2e8f0;
       padding: 4px;
       border-radius: 10px;
       margin-bottom: 12px;
     }
     .tab-btn {
-      border: none;
-      background: transparent;
-      padding: 9px 0;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
+      border: none; background: transparent; padding: 9px 4px; border-radius: 8px;
+      font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer;
     }
-    .tab-btn.active {
-      background: #fff;
-      color: var(--primary);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-    }
+    .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 
-    /* 面板布局：外屏默认显示当前激活项，展开大屏自动左右双栏 */
-    .workspace {
-      display: block;
-    }
+    .workspace { display: block; }
     .panel { display: none; }
     .panel.mobile-show { display: block; }
 
-    /* 折叠屏展开态（宽度 >= 650px）：左右分屏并排！ */
-    @media (min-width: 650px) {
+    /* 折叠屏展开态（>= 760px）：三栏或双栏自适应分屏 */
+    @media (min-width: 760px) {
       .mobile-tabs { display: none; }
       .workspace {
         display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
+        grid-template-columns: 1fr 1.05fr 0.95fr;
         gap: 14px;
         align-items: start;
       }
       .panel { display: block !important; }
     }
 
-    /* 卡片与输入区 */
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
     .card-title { font-size: 15px; font-weight: 700; color: var(--text); }
     .link-btn {
       background: none; border: none; color: var(--primary);
-      font-size: 13px; font-weight: 500; padding: 4px 6px; cursor: pointer;
+      font-size: 13px; font-weight: 500; padding: 4px 6px; cursor: pointer; white-space: nowrap;
     }
-    textarea {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 15px;
-      line-height: 1.45;
-      resize: vertical;
-      min-height: 68px;
-      font-family: inherit;
-      outline: none;
-      color: var(--text);
-    }
-    textarea:focus { border-color: var(--primary); }
-    .input-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 8px;
-      gap: 8px;
-    }
-    .hint { font-size: 12px; color: var(--muted); }
-    .btn-group { display: flex; gap: 8px; }
-    .btn {
-      border: 1px solid var(--border);
+    textarea, input[type="text"], input[type="datetime-local"] {
+      width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px;
+      font-size: 15px; line-height: 1.45; font-family: inherit; outline: none; color: var(--text);
       background: #fff;
-      color: var(--text);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 14px;
-      cursor: pointer;
     }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      font-weight: 600;
+    textarea { resize: vertical; min-height: 64px; }
+    textarea:focus, input:focus { border-color: var(--primary); }
+    .input-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; flex-wrap: wrap; }
+    .hint { font-size: 12px; color: var(--muted); }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      border-radius: 8px; padding: 7px 12px; font-size: 14px; cursor: pointer;
     }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); font-weight: 600; }
 
-    /* 筛选条 */
-    .filters {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .filters { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
     .pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 13px;
-      cursor: pointer;
+      border: 1px solid var(--border); background: #f8fafc; color: var(--muted);
+      border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer;
     }
-    .pill.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      font-weight: 500;
-    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 500; }
 
-    /* 正常字号 + 紧凑排版的待办列表（占屏比低但字清晰好点） */
     .list { display: flex; flex-direction: column; gap: 7px; }
     .item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
+      display: flex; align-items: flex-start; gap: 9px; padding: 9px 10px;
+      border: 1px solid var(--border); border-radius: 10px; background: #fff;
     }
     .item.done { opacity: 0.55; background: #f8fafc; }
     .item.done .item-text { text-decoration: line-through; }
-    .chk {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--primary);
-      flex-shrink: 0;
-      cursor: pointer;
-    }
+    .chk { width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; cursor: pointer; margin-top: 2px; }
     .item-body { flex: 1; min-width: 0; }
-    .item-text {
-      font-size: 15px;
-      color: var(--text);
-      word-break: break-word;
-      line-height: 1.4;
-    }
+    .item-text { font-size: 15px; color: var(--text); word-break: break-word; line-height: 1.4; }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
     .inline-tag {
-      display: inline-block;
-      font-size: 11px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-weight: 600;
-      margin-right: 4px;
-      vertical-align: 1px;
+      display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px;
+      font-weight: 600; margin-right: 4px; vertical-align: 1px;
     }
     .tag-urgent { background: var(--danger-bg); color: var(--danger); }
     .tag-warn { background: var(--warn-bg); color: var(--warn); }
     .tag-normal { background: var(--primary-light); color: var(--primary); }
-    .inline-time {
-      font-size: 12px;
-      color: var(--muted);
-      margin-left: 5px;
-      white-space: nowrap;
-    }
-    .item-ops {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .tag-cal-on { background: var(--cal-bg); color: var(--cal); }
+    .inline-time { font-size: 12px; color: var(--muted); margin-left: 5px; white-space: nowrap; }
+
+    .item-ops { display: flex; gap: 5px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; max-width: 148px; }
     .mini-btn {
-      font-size: 12px;
-      padding: 5px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--text);
-      cursor: pointer;
-      white-space: nowrap;
+      font-size: 12px; padding: 4px 7px; border-radius: 6px; border: 1px solid var(--border);
+      background: #f8fafc; color: var(--text); cursor: pointer; white-space: nowrap;
     }
-    .mini-btn.wx {
-      border-color: #a7f3d0;
-      background: var(--ok-bg);
-      color: var(--ok);
-      font-weight: 500;
-    }
+    .mini-btn.cal { border-color: #bfdbfe; background: var(--cal-bg); color: var(--cal); font-weight: 500; }
+    .mini-btn.next { border-color: #fde68a; background: var(--warn-bg); color: #b45309; font-weight: 600; }
+    .mini-btn.deal { border-color: #a7f3d0; background: var(--ok-bg); color: var(--ok); font-weight: 600; }
+    .mini-btn.wx { border-color: #a7f3d0; background: var(--ok-bg); color: var(--ok); }
     .mini-btn.del { color: var(--danger); border-color: #fecaca; background: var(--danger-bg); }
 
-    /* 搜索框 */
-    .search-input {
-      width: 150px;
-      padding: 5px 9px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13px;
-      outline: none;
+    .history-box {
+      margin-top: 6px; padding: 7px 9px; background: #f8fafc; border-radius: 8px;
+      border: 1px dashed #cbd5e1; font-size: 12px; color: #334155;
     }
+    .history-row { padding: 2px 0; border-bottom: 1px solid #e2e8f0; }
+    .history-row:last-child { border-bottom: none; }
+
+    .search-input { width: 155px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; outline: none; }
     .search-input:focus { border-color: var(--primary); }
 
-    /* 弹窗 */
     .modal-mask {
       position: fixed; inset: 0; background: rgba(0,0,0,0.45);
       display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
     }
     .modal-mask.show { display: flex; }
-    .modal {
-      background: #fff; width: 100%; max-width: 440px;
-      border-radius: 14px; padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.18);
-    }
+    .modal { background: #fff; width: 100%; max-width: 440px; border-radius: 14px; padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.18); }
     .modal h3 { margin: 0 0 10px; font-size: 17px; }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
-    .field input {
-      width: 100%; padding: 9px 10px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 15px;
-    }
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
     .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 18px 0; }
     .toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
@@ -334,23 +212,52 @@
   </header>
 
   <div class="container">
-    <!-- 外屏单屏切换栏（展开内屏时自动隐藏，变为左右双栏） -->
     <div class="mobile-tabs">
-      <button class="tab-btn active" id="tab-todo" onclick="switchTab('todo')">待办与提醒 (<span id="todo-count">0</span>)</button>
+      <button class="tab-btn active" id="tab-followup" onclick="switchTab('followup')">重点跟进 (<span id="fu-count">0</span>)</button>
+      <button class="tab-btn" id="tab-todo" onclick="switchTab('todo')">待办提醒 (<span id="todo-count">0</span>)</button>
       <button class="tab-btn" id="tab-info" onclick="switchTab('info')">重要信息 (<span id="info-count">0</span>)</button>
     </div>
 
     <div class="workspace">
-      <!-- 左栏：待办与提醒 -->
-      <section class="panel mobile-show" id="panel-todo">
+      <!-- 1. 重点跟进闭环区 -->
+      <section class="panel mobile-show" id="panel-followup">
         <div class="card">
           <div class="card-head">
-            <span class="card-title">待办速记 · 口水话自动拆解</span>
+            <span class="card-title">重点跟进 · 持续盯盘</span>
+            <button class="link-btn" onclick="fillFuDemo()">填入示例</button>
+          </div>
+          <textarea id="fu-input" placeholder="输入客户与下次联系节点，逗号/分号/换行可拆多条&#10;例：A客户 明天联系确认项目进程，B客户 下周二核对离网报价"></textarea>
+          <div class="input-foot">
+            <span class="hint">成交后点「成交」直接删单</span>
+            <div class="btn-group">
+              <button class="btn" onclick="document.getElementById('fu-input').value=''">清空</button>
+              <button class="btn btn-primary" onclick="addFollowups()">加入跟进</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="filters">
+            <div class="pills">
+              <button class="pill active" onclick="setFuFilter('all', this)">全部</button>
+              <button class="pill" onclick="setFuFilter('today', this)">今天/已到期</button>
+              <button class="pill" onclick="setFuFilter('uncal', this)">未设日历</button>
+            </div>
+          </div>
+          <div class="list" id="fu-list"></div>
+        </div>
+      </section>
+
+      <!-- 2. 一次性待办与提醒区 -->
+      <section class="panel" id="panel-todo">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">待办速记 · 口水话拆解</span>
             <button class="link-btn" onclick="fillTodoDemo()">填入示例</button>
           </div>
-          <textarea id="todo-input" placeholder="直接语音或打字，逗号/分号/换行可一次拆多条&#10;例：下午3点给C客户回电话确认扬程，明天催小王离网图纸"></textarea>
+          <textarea id="todo-input" placeholder="直接语音或打字，逗号/分号/换行可拆多条&#10;例：下午2点给王总打电话确认报价，催小王图纸"></textarea>
           <div class="input-foot">
-            <span class="hint">自动识别紧急程度与时间</span>
+            <span class="hint">点「日历」写进系统闹钟强提醒</span>
             <div class="btn-group">
               <button class="btn" onclick="document.getElementById('todo-input').value=''">清空</button>
               <button class="btn btn-primary" onclick="parseAndAddTodos()">一键拆解</button>
@@ -372,16 +279,16 @@
         </div>
       </section>
 
-      <!-- 右栏：重要信息 -->
+      <!-- 3. 重要信息区 -->
       <section class="panel" id="panel-info">
         <div class="card">
           <div class="card-head">
             <span class="card-title">重要信息 · 口水话速记</span>
             <button class="link-btn" onclick="fillInfoDemo()">填入示例</button>
           </div>
-          <textarea id="info-input" placeholder="随手记底价、参数、客户要求，逗号/分号/换行自动拆成多条&#10;例：高原离网系统阴雨天按3天冗余报价，提灌泵超80米核对管道水损"></textarea>
+          <textarea id="info-input" placeholder="记各产品质保、底价、参数，逗号/分号/换行拆多条&#10;例：水泵质保18个月，离网控制器质保24个月"></textarea>
           <div class="input-foot">
-            <span class="hint">自动归类底价、参数与客户约定</span>
+            <span class="hint">支持空格多词搜索</span>
             <div class="btn-group">
               <button class="btn" onclick="document.getElementById('info-input').value=''">清空</button>
               <button class="btn btn-primary" onclick="parseAndAddInfos()">一键存入</button>
@@ -391,12 +298,36 @@
 
         <div class="card">
           <div class="card-head">
-            <span class="card-title">已存重要信息 (<span id="info-count-2">0</span>)</span>
-            <input id="info-search" class="search-input" type="text" placeholder="搜客户/参数/底价..." oninput="renderInfos()" />
+            <span class="card-title">重要信息库 (<span id="info-count-2">0</span>)</span>
+            <input id="info-search" class="search-input" type="text" placeholder="搜质保 / 水泵..." oninput="renderInfos()" />
           </div>
           <div class="list" id="info-list"></div>
         </div>
       </section>
+    </div>
+  </div>
+
+  <!-- 已联系·定下次弹窗 -->
+  <div class="modal-mask" id="next-modal">
+    <div class="modal">
+      <h3>已联系 · 预约下次跟进</h3>
+      <div class="field">
+        <label>本次沟通结果 / 进程摘要</label>
+        <input id="next-note" type="text" placeholder="例：客户说下月初定预算，先发参数表" />
+      </div>
+      <div class="field">
+        <label>快捷定下次时间</label>
+        <div class="preset-row">
+          <button class="pill" type="button" onclick="applyPreset(3)">3天后</button>
+          <button class="pill" type="button" onclick="applyPreset(7)">下周(7天)</button>
+          <button class="pill" type="button" onclick="applyPreset('nextMonth1')">下月初1号</button>
+        </div>
+        <input id="next-dt" type="datetime-local" />
+      </div>
+      <div class="btn-group" style="justify-content:flex-end;margin-top:12px;">
+        <button class="btn" onclick="closeModal('next-modal')">取消</button>
+        <button class="btn btn-primary" onclick="saveNextFollowup()">保存并重置日历状态</button>
+      </div>
     </div>
   </div>
 
@@ -405,7 +336,7 @@
     <div class="modal">
       <h3>PushPlus 微信推送设置</h3>
       <div class="field">
-        <label>个人 Token（关注公众号 pushplus 推送加 获取）</label>
+        <label>个人 Token（需在 PushPlus 完成实名认证）</label>
         <input id="wx-token" type="text" placeholder="粘贴你的 Token" />
       </div>
       <div class="btn-group" style="justify-content:flex-end;margin-top:12px;">
@@ -419,9 +350,9 @@
   <!-- 备份弹窗 -->
   <div class="modal-mask" id="backup-modal">
     <div class="modal">
-      <h3>数据备份与恢复（本地防丢）</h3>
+      <h3>数据备份与恢复</h3>
       <div class="field">
-        <label>当前数据（全选复制存微信收藏，或粘贴后点恢复）</label>
+        <label>复制存微信收藏，或粘贴后点恢复</label>
         <textarea id="backup-text" style="min-height:140px;font-size:13px;"></textarea>
       </div>
       <div class="btn-group" style="justify-content:flex-end;margin-top:12px;">
@@ -435,62 +366,58 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // 动态注入内嵌 manifest
     (function initPWA() {
       const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230f766e'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='260' font-family='sans-serif' font-weight='bold' fill='%23ffffff'%3E%E5%90%AF%3C/text%3E%3C/svg%3E";
       const manifest = {
-        name: "启超随身助理",
-        short_name: "启超助理",
-        start_url: location.href,
-        display: "standalone",
-        background_color: "#f1f5f9",
-        theme_color: "#0f766e",
+        name: "启超随身助理", short_name: "启超助理", start_url: location.href,
+        display: "standalone", background_color: "#f1f5f9", theme_color: "#0f766e",
         icons: [{ src: iconSvg, sizes: "512x512", type: "image/svg+xml" }]
       };
-      const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-      document.getElementById("manifest-link").href = URL.createObjectURL(blob);
+      document.getElementById("manifest-link").href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" }));
     })();
 
-    // 折叠屏开合切换时，强制刷新视口避免缩放比例错乱
-    window.addEventListener("resize", () => {
-      document.body.style.width = "100%";
-    });
+    window.addEventListener("resize", () => { document.body.style.width = "100%"; });
 
-    const KEYS = {
-      todos: "qc_todos_v2",
-      infos: "qc_infos_v2",
-      token: "qc_wx_token"
-    };
+    const KEYS = { followups: "qc_followups_v1", todos: "qc_todos_v2", infos: "qc_infos_v2", token: "qc_wx_token" };
     let currentFilter = "all";
+    let currentFuFilter = "all";
+    let activeFuId = null;
+    let expandedLogs = {};
 
+    let followups = JSON.parse(localStorage.getItem(KEYS.followups) || "[]");
     let todos = JSON.parse(localStorage.getItem(KEYS.todos) || "[]");
     let infos = JSON.parse(localStorage.getItem(KEYS.infos) || "[]");
 
-    if (!todos.length && !localStorage.getItem("qc_init_v2")) {
-      todos = [
-        { id: Date.now() + 1, text: "给C客户回电话，确认山地提灌泵扬程与管道长度", who: "C客户", time: "今天 15:00", level: "urgent", done: false },
-        { id: Date.now() + 2, text: "催一下高原气象站离网供电图纸进度", who: "小王", time: "待确认", level: "warn", done: false }
-      ];
+    if (!followups.length && !todos.length && !localStorage.getItem("qc_init_v3")) {
+      const tomorrow = new Date(Date.now() + 86400000);
+      tomorrow.setHours(9, 30, 0, 0);
+      followups = [{
+        id: Date.now() + 1,
+        customer: "A客户",
+        goal: "联系确认项目进程，并定下次跟进时间",
+        nextAt: toLocalInputValue(tomorrow),
+        calAdded: false,
+        logs: [{ time: "建档", note: "重点项目，成交前持续跟进" }]
+      }];
+      todos = [{ id: Date.now() + 2, text: "下午2点给王总打电话确认报价", who: "王总", time: "今天 14:00", level: "urgent", done: false, calAdded: false }];
       infos = [
-        { id: Date.now() + 3, tag: "技术口径", text: "离网太阳能系统阴雨天冗余默认按3天估算，高原低温项目需核对电池放电倍率", time: "示例" },
-        { id: Date.now() + 4, tag: "提灌核价", text: "太阳能提灌水泵报价前先问清：垂直扬程、管道总长、日抽水量和晴雨条件", time: "示例" }
+        { id: Date.now() + 3, tag: "质保", text: "直流提灌水泵质保18个月，现场需留存铭牌照片", time: "示例" },
+        { id: Date.now() + 4, tag: "质保", text: "离网逆变器与控制器质保24个月，进水雷击不在保", time: "示例" }
       ];
-      localStorage.setItem("qc_init_v2", "1");
+      localStorage.setItem("qc_init_v3", "1");
       saveData();
     }
 
     function saveData() {
+      localStorage.setItem(KEYS.followups, JSON.stringify(followups));
       localStorage.setItem(KEYS.todos, JSON.stringify(todos));
       localStorage.setItem(KEYS.infos, JSON.stringify(infos));
     }
-
     function toast(msg) {
       const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 1800);
+      el.textContent = msg; el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
     }
-
     function updateClock() {
       const d = new Date();
       const wk = ["周日","周一","周二","周三","周四","周五","周六"][d.getDay()];
@@ -500,91 +427,156 @@
     updateClock(); setInterval(updateClock, 30000);
 
     function switchTab(t) {
-      document.getElementById("panel-todo").classList.toggle("mobile-show", t === "todo");
-      document.getElementById("panel-info").classList.toggle("mobile-show", t === "info");
-      document.getElementById("tab-todo").classList.toggle("active", t === "todo");
-      document.getElementById("tab-info").classList.toggle("active", t === "info");
+      ["followup", "todo", "info"].forEach(k => {
+        document.getElementById("panel-" + k).classList.toggle("mobile-show", k === t);
+        document.getElementById("tab-" + k).classList.toggle("active", k === t);
+      });
+    }
+    function splitText(raw) { return raw.split(/[，,；;\n]+/).map(s => s.trim()).filter(Boolean); }
+    function toLocalInputValue(d) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    function formatFriendlyTime(isoStr) {
+      if (!isoStr) return "待定时间";
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return isoStr;
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    function splitText(raw) {
-      return raw.split(/[，,；;\n]+/).map(s => s.trim()).filter(Boolean);
+    // 重点跟进操作
+    function fillFuDemo() {
+      document.getElementById("fu-input").value = "A客户 明天上午联系确认项目进程，B客户 下周二核对离网泵方案";
+    }
+    function addFollowups() {
+      const raw = document.getElementById("fu-input").value.trim();
+      if (!raw) return toast("先输入客户跟进内容");
+      const parts = splitText(raw);
+      const def = new Date(Date.now() + 86400000); def.setHours(9, 30, 0, 0);
+      parts.forEach((p, i) => {
+        const whoMatch = p.match(/^([A-Za-z0-9一-龥]{1,10}(客户|公司|总|姐|哥|项目)?)/);
+        const customer = whoMatch ? whoMatch[0] : `客户${i + 1}`;
+        followups.unshift({
+          id: Date.now() + i,
+          customer,
+          goal: p,
+          nextAt: toLocalInputValue(def),
+          calAdded: false,
+          logs: [{ time: formatFriendlyTime(new Date().toISOString()), note: "新建跟进" }]
+        });
+      });
+      document.getElementById("fu-input").value = "";
+      saveData(); renderFollowups();
+      toast(`已加入 ${parts.length} 条重点跟进`);
+    }
+    function setFuFilter(f, btn) {
+      currentFuFilter = f;
+      btn.parentElement.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderFollowups();
+    }
+    function openNextModal(id) {
+      activeFuId = id;
+      const item = followups.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById("next-note").value = "";
+      const def = new Date(Date.now() + 7 * 86400000); def.setHours(9, 30, 0, 0);
+      document.getElementById("next-dt").value = item.nextAt || toLocalInputValue(def);
+      document.getElementById("next-modal").classList.add("show");
+    }
+    function applyPreset(mode) {
+      const d = new Date();
+      if (mode === "nextMonth1") {
+        d.setMonth(d.getMonth() + 1, 1);
+        d.setHours(9, 30, 0, 0);
+      } else {
+        d.setDate(d.getDate() + Number(mode));
+        d.setHours(9, 30, 0, 0);
+      }
+      document.getElementById("next-dt").value = toLocalInputValue(d);
+    }
+    function saveNextFollowup() {
+      const item = followups.find(x => x.id === activeFuId);
+      if (!item) return;
+      const note = document.getElementById("next-note").value.trim() || "已联系，预约下次跟进";
+      const nextAt = document.getElementById("next-dt").value;
+      item.logs.unshift({ time: formatFriendlyTime(new Date().toISOString()), note: `${note} → 下次 ${formatFriendlyTime(nextAt)}` });
+      if (nextAt) item.nextAt = nextAt;
+      item.calAdded = false;
+      saveData(); closeModal("next-modal"); renderFollowups();
+      toast("已更新下次跟进，记得点「日历」设强提醒");
+    }
+    function closeDeal(id) {
+      followups = followups.filter(x => x.id !== id);
+      saveData(); renderFollowups();
+      toast("恭喜成交，已移除该跟进");
+    }
+    function toggleLogs(id) {
+      expandedLogs[id] = !expandedLogs[id];
+      renderFollowups();
+    }
+    function renderFollowups() {
+      document.getElementById("fu-count").textContent = followups.length;
+      const now = new Date();
+      const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+      let rows = followups.slice().sort((a, b) => new Date(a.nextAt || "9999") - new Date(b.nextAt || "9999"));
+      if (currentFuFilter === "today") rows = rows.filter(x => x.nextAt && new Date(x.nextAt) <= endOfToday);
+      else if (currentFuFilter === "uncal") rows = rows.filter(x => !x.calAdded);
+
+      const list = document.getElementById("fu-list");
+      if (!rows.length) { list.innerHTML = `<div class="empty">暂无重点跟进客户</div>`; return; }
+
+      list.innerHTML = rows.map(x => {
+        const isOpen = !!expandedLogs[x.id];
+        const logsHtml = isOpen
+          ? `<div class="history-box">${x.logs.map(l => `<div class="history-row">${escapeHtml(l.time)}：${escapeHtml(l.note)}</div>`).join("")}</div>`
+          : "";
+        return `
+          <div class="item">
+            <div class="item-body">
+              <div class="item-text">
+                <span class="inline-tag tag-warn">${escapeHtml(x.customer)}</span>
+                <span class="inline-tag ${x.calAdded ? "tag-cal-on" : "tag-normal"}">${x.calAdded ? "已设日历" : "未设日历"}</span>
+                ${escapeHtml(x.goal)}
+              </div>
+              <div class="item-sub">下次联系：<strong>${escapeHtml(formatFriendlyTime(x.nextAt))}</strong> · <a href="javascript:void(0)" onclick="toggleLogs(${x.id})" style="color:var(--primary);text-decoration:none;">记录(${x.logs.length})</a></div>
+              ${logsHtml}
+            </div>
+            <div class="item-ops">
+              <button class="mini-btn next" onclick="openNextModal(${x.id})">定下次</button>
+              <button class="mini-btn cal" onclick="exportCalendar('${escapeAttr(x.customer + "：" + x.goal)}', '${escapeAttr(x.nextAt)}', 'fu', ${x.id})">日历</button>
+              <button class="mini-btn deal" onclick="closeDeal(${x.id})">成交</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
-    function fillTodoDemo() {
-      document.getElementById("todo-input").value = "下午三点给张总回电话确认报价，明天提醒我把提灌方案发给李姐，尽快催一下图纸";
-    }
-
-    function fillInfoDemo() {
-      document.getElementById("info-input").value = "B客户要的是DC48V离网方案且下周要看样；水泵超过80米扬程记得算沿程水损";
-    }
-
+    // 一次性待办
+    function fillTodoDemo() { document.getElementById("todo-input").value = "下午2点给王总打电话确认报价，催小王图纸"; }
     function parseAndAddTodos() {
       const val = document.getElementById("todo-input").value.trim();
-      if (!val) return toast("先输入口水账内容");
+      if (!val) return toast("先输入待办内容");
       const parts = splitText(val);
       parts.forEach((p, i) => {
         let level = "normal";
         if (/紧急|马上|今天|立即|赶紧|立刻/.test(p)) level = "urgent";
         else if (/重要|催|明天|下周|签字|报价/.test(p)) level = "warn";
-        const timeMatch = p.match(/(今天|明天|后天|下周[一二三四五六日天]|上午|下午|晚上|\d{1,2}[:点]\d{0,2})+/g);
-        const whoMatch = p.match(/([A-Z]客户|小[王李张陈刘赵]|老[王李张陈刘赵]|[王李张陈刘赵](总|姐|哥|经理))/);
-        todos.unshift({
-          id: Date.now() + i,
-          text: p,
-          who: whoMatch ? whoMatch[0] : "",
-          time: timeMatch ? timeMatch.join(" ") : "",
-          level,
-          done: false
-        });
+        const timeMatch = p.match(/(今天|明天|后天|下周[一二三四五六日天]|上午|下午|晚上|\d{1,2}[:点]\d{0,2}|[一二两三四五六七八九十]{1,2}点半?)+/g);
+        todos.unshift({ id: Date.now() + i, text: p, time: timeMatch ? timeMatch.join(" ") : "", level, done: false, calAdded: false });
       });
       document.getElementById("todo-input").value = "";
-      saveData(); renderTodos();
-      toast(`已拆解 ${parts.length} 条待办`);
+      saveData(); renderTodos(); toast(`已拆解 ${parts.length} 条待办`);
     }
-
-    function parseAndAddInfos() {
-      const val = document.getElementById("info-input").value.trim();
-      if (!val) return toast("先输入要记住的重要信息");
-      const parts = splitText(val);
-      const nowStr = new Date().toLocaleDateString("zh-CN", { month: "2-digit", day: "2-digit" });
-      parts.forEach((p, i) => {
-        let tag = "重要";
-        if (/价|钱|折扣|底价|成本|定金/.test(p)) tag = "底价";
-        else if (/扬程|功率|电压|电池|离网|水泵|图纸|参数/.test(p)) tag = "参数";
-        else if (/客户|总|姐|哥|电话|地址/.test(p)) tag = "客户";
-        infos.unshift({ id: Date.now() + i, tag, text: p, time: nowStr });
-      });
-      document.getElementById("info-input").value = "";
-      saveData(); renderInfos();
-      toast(`已存入 ${parts.length} 条重要信息`);
-    }
-
     function setFilter(f, btn) {
       currentFilter = f;
-      document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderTodos();
+      btn.parentElement.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active"); renderTodos();
     }
-
-    function toggleTodo(id) {
-      const item = todos.find(t => t.id === id);
-      if (item) { item.done = !item.done; saveData(); renderTodos(); }
-    }
-
-    function delTodo(id) {
-      todos = todos.filter(t => t.id !== id);
-      saveData(); renderTodos();
-    }
-
-    function clearDone() {
-      todos = todos.filter(t => !t.done);
-      saveData(); renderTodos(); toast("已清空完成项");
-    }
-
-    function delInfo(id) {
-      infos = infos.filter(x => x.id !== id);
-      saveData(); renderInfos();
-    }
+    function toggleTodo(id) { const t = todos.find(x => x.id === id); if (t) { t.done = !t.done; saveData(); renderTodos(); } }
+    function delTodo(id) { todos = todos.filter(x => x.id !== id); saveData(); renderTodos(); }
+    function clearDone() { todos = todos.filter(x => !x.done); saveData(); renderTodos(); toast("已清空完成项"); }
 
     function renderTodos() {
       document.getElementById("todo-count").textContent = todos.filter(t => !t.done).length;
@@ -593,22 +585,22 @@
       if (currentFilter === "urgent") rows = todos.filter(t => t.level === "urgent" && !t.done);
       else if (currentFilter === "pending") rows = todos.filter(t => !t.done);
       else if (currentFilter === "done") rows = todos.filter(t => t.done);
-      if (!rows.length) {
-        list.innerHTML = `<div class="empty">暂无符合条件的待办</div>`;
-        return;
-      }
+      if (!rows.length) { list.innerHTML = `<div class="empty">暂无待办</div>`; return; }
       list.innerHTML = rows.map(t => {
         const cls = t.level === "urgent" ? "tag-urgent" : (t.level === "warn" ? "tag-warn" : "tag-normal");
         const lbl = t.level === "urgent" ? "紧急" : (t.level === "warn" ? "重要" : "常规");
         return `
-          <div class="item ${t.done ? 'done' : ''}">
-            <input class="chk" type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodo(${t.id})" />
+          <div class="item ${t.done ? "done" : ""}">
+            <input class="chk" type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTodo(${t.id})" />
             <div class="item-body">
               <div class="item-text">
-                <span class="inline-tag ${cls}">${lbl}</span>${t.who ? `<span class="inline-tag tag-normal">${escapeHtml(t.who)}</span>` : ""}${escapeHtml(t.text)}${t.time ? `<span class="inline-time">· ${escapeHtml(t.time)}</span>` : ""}
+                <span class="inline-tag ${cls}">${lbl}</span>
+                ${t.calAdded ? `<span class="inline-tag tag-cal-on">已设日历</span>` : ""}
+                ${escapeHtml(t.text)}${t.time ? `<span class="inline-time">· ${escapeHtml(t.time)}</span>` : ""}
               </div>
             </div>
             <div class="item-ops">
+              <button class="mini-btn cal" onclick="exportCalendar('${escapeAttr(t.text)}', '${escapeAttr(t.time || "")}', 'todo', ${t.id})">日历</button>
               <button class="mini-btn wx" onclick="pushWx('待办提醒', '${escapeAttr(t.text)}')">微信</button>
               <button class="mini-btn del" onclick="delTodo(${t.id})">删</button>
             </div>
@@ -617,22 +609,42 @@
       }).join("");
     }
 
+    // 重要信息 + 多词空格搜索
+    function fillInfoDemo() { document.getElementById("info-input").value = "水泵质保18个月，离网控制器质保24个月，光伏板质保25年功率"; }
+    function parseAndAddInfos() {
+      const val = document.getElementById("info-input").value.trim();
+      if (!val) return toast("先输入重要信息");
+      const parts = splitText(val);
+      const nowStr = new Date().toLocaleDateString("zh-CN", { month: "2-digit", day: "2-digit" });
+      parts.forEach((p, i) => {
+        let tag = "重要";
+        if (/质保|售后|保修/.test(p)) tag = "质保";
+        else if (/价|钱|折扣|底价|成本/.test(p)) tag = "底价";
+        else if (/扬程|功率|电压|电池|水泵|参数/.test(p)) tag = "参数";
+        infos.unshift({ id: Date.now() + i, tag, text: p, time: nowStr });
+      });
+      document.getElementById("info-input").value = "";
+      saveData(); renderInfos(); toast(`已存入 ${parts.length} 条重要信息`);
+    }
+    function delInfo(id) { infos = infos.filter(x => x.id !== id); saveData(); renderInfos(); }
+
     function renderInfos() {
       document.getElementById("info-count").textContent = infos.length;
       document.getElementById("info-count-2").textContent = infos.length;
-      const q = (document.getElementById("info-search").value || "").trim().toLowerCase();
-      const rows = q ? infos.filter(x => (x.text + x.tag).toLowerCase().includes(q)) : infos;
+      const rawQ = (document.getElementById("info-search").value || "").trim().toLowerCase();
+      const terms = rawQ ? rawQ.split(/\s+/).filter(Boolean) : [];
+      const rows = terms.length
+        ? infos.filter(x => {
+            const hay = (x.text + " " + x.tag).toLowerCase();
+            return terms.every(term => hay.includes(term));
+          })
+        : infos;
       const list = document.getElementById("info-list");
-      if (!rows.length) {
-        list.innerHTML = `<div class="empty">暂无重要信息</div>`;
-        return;
-      }
+      if (!rows.length) { list.innerHTML = `<div class="empty">没有匹配的重要信息</div>`; return; }
       list.innerHTML = rows.map(x => `
         <div class="item">
           <div class="item-body">
-            <div class="item-text">
-              <span class="inline-tag tag-normal">${escapeHtml(x.tag)}</span>${escapeHtml(x.text)}<span class="inline-time">· ${escapeHtml(x.time)}</span>
-            </div>
+            <div class="item-text"><span class="inline-tag tag-normal">${escapeHtml(x.tag)}</span>${escapeHtml(x.text)}<span class="inline-time">· ${escapeHtml(x.time)}</span></div>
           </div>
           <div class="item-ops">
             <button class="mini-btn wx" onclick="pushWx('重要信息', '${escapeAttr(x.text)}')">微信</button>
@@ -642,62 +654,86 @@
       `).join("");
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
-    function escapeAttr(s) {
-      return String(s).replace(/['"\\]/g, "");
+    // 导出 .ics 强提醒
+    function exportCalendar(summary, timeHint, sourceType, id) {
+      let dt = new Date(timeHint);
+      if (isNaN(dt.getTime())) {
+        dt = new Date(); dt.setSeconds(0, 0);
+        if (/明天/.test(timeHint)) dt.setDate(dt.getDate() + 1);
+        else if (/后天/.test(timeHint)) dt.setDate(dt.getDate() + 2);
+        const cnMap = { "一":1,"二":2,"两":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10,"十一":11,"十二":12 };
+        let hour = null, min = 0;
+        const numMatch = timeHint.match(/(\d{1,2})[:点](\d{1,2})?/);
+        const cnMatch = timeHint.match(/(十一|十二|[一二两三四五六七八九十])点(半)?/);
+        if (numMatch) { hour = parseInt(numMatch[1], 10); min = numMatch[2] ? parseInt(numMatch[2], 10) : 0; }
+        else if (cnMatch) { hour = cnMap[cnMatch[1]] || 9; min = cnMatch[2] ? 30 : 0; }
+        if (hour !== null) { if (/下午|晚上|今晚/.test(timeHint) && hour < 12) hour += 12; dt.setHours(hour, min, 0, 0); }
+        else dt.setHours(dt.getHours() + 1, 0, 0, 0);
+      }
+      const endDt = new Date(dt.getTime() + 30 * 60 * 1000);
+      const fmt = d => {
+        const p = n => String(n).padStart(2, "0");
+        return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
+      };
+      const ics = [
+        "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Qichao//Assistant//CN","BEGIN:VEVENT",
+        `UID:${id}-${Date.now()}@qichao`,`DTSTAMP:${fmt(new Date())}`,
+        `DTSTART:${fmt(dt)}`,`DTEND:${fmt(endDt)}`,
+        `SUMMARY:${summary.replace(/\n/g, " ")}`,
+        "BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY",`DESCRIPTION:${summary.replace(/\n/g, " ")}`,"END:VALARM",
+        "END:VEVENT","END:VCALENDAR"
+      ].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "启超提醒.ics";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+      if (sourceType === "fu") { const item = followups.find(x => x.id === id); if (item) item.calAdded = true; saveData(); renderFollowups(); }
+      if (sourceType === "todo") { const item = todos.find(x => x.id === id); if (item) item.calAdded = true; saveData(); renderTodos(); }
+      toast("已生成日程，点击打开导入 vivo 日历");
     }
 
-    function openWx() {
-      document.getElementById("wx-token").value = localStorage.getItem(KEYS.token) || "";
-      document.getElementById("wx-modal").classList.add("show");
-    }
-    function saveWx() {
-      localStorage.setItem(KEYS.token, document.getElementById("wx-token").value.trim());
-      closeModal("wx-modal"); toast("已保存 Token");
-    }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+    function escapeAttr(s) { return String(s).replace(/['"\\]/g, ""); }
+
+    function openWx() { document.getElementById("wx-token").value = localStorage.getItem(KEYS.token) || ""; document.getElementById("wx-modal").classList.add("show"); }
+    function saveWx() { localStorage.setItem(KEYS.token, document.getElementById("wx-token").value.trim()); closeModal("wx-modal"); toast("已保存 Token"); }
     function testWx() {
       const tk = document.getElementById("wx-token").value.trim();
       if (!tk) return toast("先填 Token");
-      localStorage.setItem(KEYS.token, tk);
-      pushWx("启超随身助理测试", "微信推送链路已打通！");
+      localStorage.setItem(KEYS.token, tk); pushWx("启超随身助理测试", "微信推送链路已打通！");
     }
     function pushWx(title, content) {
       const tk = localStorage.getItem(KEYS.token) || "";
-      if (!tk) { openWx(); return toast("请先填写 PushPlus Token"); }
+      if (!tk) { openWx(); return toast("请先填 Token（需实名认证）"); }
       fetch("https://www.pushplus.plus/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token: tk, title, content, template: "txt" })
       }).then(r => r.json()).then(d => {
         toast(d.code === 200 ? "已推送到微信" : ("推送失败: " + (d.msg || "")));
       }).catch(() => toast("网络请求失败"));
     }
 
-    function openBackup() {
-      document.getElementById("backup-text").value = JSON.stringify({ todos, infos });
-      document.getElementById("backup-modal").classList.add("show");
-    }
+    function openBackup() { document.getElementById("backup-text").value = JSON.stringify({ followups, todos, infos }); document.getElementById("backup-modal").classList.add("show"); }
     function copyBackup() {
-      const ta = document.getElementById("backup-text");
-      ta.select();
+      const ta = document.getElementById("backup-text"); ta.select();
       navigator.clipboard ? navigator.clipboard.writeText(ta.value) : document.execCommand("copy");
       toast("已复制备份");
     }
     function restoreBackup() {
       try {
         const obj = JSON.parse(document.getElementById("backup-text").value);
+        if (Array.isArray(obj.followups)) followups = obj.followups;
         if (Array.isArray(obj.todos)) todos = obj.todos;
         if (Array.isArray(obj.infos)) infos = obj.infos;
-        saveData(); renderTodos(); renderInfos();
+        saveData(); renderFollowups(); renderTodos(); renderInfos();
         closeModal("backup-modal"); toast("恢复成功");
       } catch (e) { toast("格式错误，无法恢复"); }
     }
     function closeModal(id) { document.getElementById(id).classList.remove("show"); }
 
-    renderTodos();
-    renderInfos();
+    renderFollowups(); renderTodos(); renderInfos();
   </script>
 </body>
 </html>
