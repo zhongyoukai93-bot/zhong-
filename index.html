@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>启超随身助理</title>
   <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -12,11 +12,11 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f766e'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='88' font-family='sans-serif' font-weight='bold' fill='%23ffffff'%3E启%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #f3f6f6;
+      --bg: #f1f5f9;
       --card: #ffffff;
       --primary: #0f766e;
       --primary-light: #e6f4f1;
-      --text: #1e293b;
+      --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
       --danger: #dc2626;
@@ -27,117 +27,157 @@
       --ok-bg: #ecfdf5;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-size: 14px;
-      line-height: 1.4;
-      padding-bottom: 40px;
+      font-size: 15px;
+      line-height: 1.45;
+      padding-bottom: 48px;
     }
+
+    /* 顶部栏 */
     header {
       background: var(--primary);
       color: #fff;
-      padding: 10px 12px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
-      width: 28px; height: 28px; border-radius: 7px;
+      width: 34px; height: 34px; border-radius: 8px;
       background: rgba(255,255,255,0.2);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 15px;
+      font-weight: 700; font-size: 18px;
     }
-    .brand-title { font-size: 15px; font-weight: 600; line-height: 1.2; }
-    .brand-sub { font-size: 11px; opacity: 0.85; }
-    .header-actions { display: flex; gap: 6px; }
+    .brand-title { font-size: 17px; font-weight: 700; line-height: 1.2; }
+    .brand-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+    .header-actions { display: flex; gap: 8px; }
     .h-btn {
       background: rgba(255,255,255,0.18);
       color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 5px 8px;
-      font-size: 12px;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
     }
-    .container { max-width: 720px; margin: 0 auto; padding: 10px; }
 
-    /* 切换 Tab */
-    .tabs {
+    /* 主容器 */
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    /* 外屏单屏模式下的切换 Tab */
+    .mobile-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 8px;
       background: #e2e8f0;
-      padding: 3px;
-      border-radius: 8px;
-      margin-bottom: 10px;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 12px;
     }
     .tab-btn {
       border: none;
       background: transparent;
-      padding: 7px 0;
-      border-radius: 6px;
-      font-size: 13px;
+      padding: 9px 0;
+      border-radius: 8px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
     }
-    .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    /* 面板布局：外屏默认显示当前激活项，展开大屏自动左右双栏 */
+    .workspace {
+      display: block;
+    }
+    .panel { display: none; }
+    .panel.mobile-show { display: block; }
+
+    /* 折叠屏展开态（宽度 >= 650px）：左右分屏并排！ */
+    @media (min-width: 650px) {
+      .mobile-tabs { display: none; }
+      .workspace {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 14px;
+        align-items: start;
+      }
+      .panel { display: block !important; }
+    }
 
     /* 卡片与输入区 */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 10px;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
     .card-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
-    .card-title { font-size: 13px; font-weight: 700; color: var(--text); }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--text); }
     .link-btn {
       background: none; border: none; color: var(--primary);
-      font-size: 12px; padding: 2px 4px; cursor: pointer;
+      font-size: 13px; font-weight: 500; padding: 4px 6px; cursor: pointer;
     }
     textarea {
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px;
-      font-size: 13px;
+      padding: 10px;
+      font-size: 15px;
+      line-height: 1.45;
       resize: vertical;
-      min-height: 62px;
+      min-height: 68px;
       font-family: inherit;
       outline: none;
+      color: var(--text);
     }
     textarea:focus { border-color: var(--primary); }
     .input-foot {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 6px;
-      gap: 6px;
+      margin-top: 8px;
+      gap: 8px;
     }
-    .hint { font-size: 11px; color: var(--muted); }
-    .btn-group { display: flex; gap: 6px; }
+    .hint { font-size: 12px; color: var(--muted); }
+    .btn-group { display: flex; gap: 8px; }
     .btn {
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
-      border-radius: 6px;
-      padding: 5px 10px;
-      font-size: 12px;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 14px;
       cursor: pointer;
     }
     .btn-primary {
@@ -152,116 +192,128 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 10px;
       gap: 6px;
       flex-wrap: wrap;
     }
-    .pills { display: flex; gap: 4px; flex-wrap: wrap; }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill {
       border: 1px solid var(--border);
       background: #f8fafc;
       color: var(--muted);
       border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 11px;
+      padding: 4px 11px;
+      font-size: 13px;
       cursor: pointer;
     }
     .pill.active {
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
+      font-weight: 500;
     }
 
-    /* 紧凑型待办列表 */
-    .list { display: flex; flex-direction: column; gap: 5px; }
+    /* 正常字号 + 紧凑排版的待办列表（占屏比低但字清晰好点） */
+    .list { display: flex; flex-direction: column; gap: 7px; }
     .item {
       display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 7px 8px;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       background: #fff;
     }
     .item.done { opacity: 0.55; background: #f8fafc; }
     .item.done .item-text { text-decoration: line-through; }
     .chk {
-      margin-top: 2px;
-      width: 16px;
-      height: 16px;
+      width: 20px;
+      height: 20px;
       accent-color: var(--primary);
       flex-shrink: 0;
+      cursor: pointer;
     }
     .item-body { flex: 1; min-width: 0; }
-    .item-meta {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-      margin-bottom: 2px;
+    .item-text {
+      font-size: 15px;
+      color: var(--text);
+      word-break: break-word;
+      line-height: 1.4;
     }
-    .tag {
-      font-size: 10px;
-      padding: 1px 5px;
+    .inline-tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 1px 6px;
       border-radius: 4px;
       font-weight: 600;
+      margin-right: 4px;
+      vertical-align: 1px;
     }
     .tag-urgent { background: var(--danger-bg); color: var(--danger); }
     .tag-warn { background: var(--warn-bg); color: var(--warn); }
     .tag-normal { background: var(--primary-light); color: var(--primary); }
-    .tag-time { font-size: 10px; color: var(--muted); }
-    .item-text {
-      font-size: 13px;
-      color: var(--text);
-      word-break: break-word;
-      line-height: 1.35;
+    .inline-time {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 5px;
+      white-space: nowrap;
     }
     .item-ops {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      gap: 6px;
       flex-shrink: 0;
-      align-items: flex-end;
     }
-    .op-row { display: flex; gap: 4px; }
     .mini-btn {
-      font-size: 11px;
-      padding: 2px 6px;
-      border-radius: 5px;
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 6px;
       border: 1px solid var(--border);
       background: #f8fafc;
       color: var(--text);
       cursor: pointer;
+      white-space: nowrap;
     }
     .mini-btn.wx {
       border-color: #a7f3d0;
       background: var(--ok-bg);
       color: var(--ok);
+      font-weight: 500;
     }
     .mini-btn.del { color: var(--danger); border-color: #fecaca; background: var(--danger-bg); }
+
+    /* 搜索框 */
+    .search-input {
+      width: 150px;
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
 
     /* 弹窗 */
     .modal-mask {
       position: fixed; inset: 0; background: rgba(0,0,0,0.45);
-      display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px;
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
     }
     .modal-mask.show { display: flex; }
     .modal {
-      background: #fff; width: 100%; max-width: 420px;
-      border-radius: 12px; padding: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+      background: #fff; width: 100%; max-width: 440px;
+      border-radius: 14px; padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.18);
     }
-    .modal h3 { margin: 0 0 8px; font-size: 15px; }
-    .field { margin-bottom: 8px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+    .modal h3 { margin: 0 0 10px; font-size: 17px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
     .field input {
-      width: 100%; padding: 7px 8px; border: 1px solid var(--border);
-      border-radius: 6px; font-size: 13px;
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 15px;
     }
-    .empty { text-align: center; color: var(--muted); font-size: 12px; padding: 14px 0; }
+    .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 18px 0; }
     .toast {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      background: #1e293b; color: #fff; padding: 7px 14px; border-radius: 999px;
-      font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 60;
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 60;
     }
     .toast.show { opacity: 0.95; }
   </style>
@@ -282,67 +334,70 @@
   </header>
 
   <div class="container">
-    <div class="tabs">
+    <!-- 外屏单屏切换栏（展开内屏时自动隐藏，变为左右双栏） -->
+    <div class="mobile-tabs">
       <button class="tab-btn active" id="tab-todo" onclick="switchTab('todo')">待办与提醒 (<span id="todo-count">0</span>)</button>
       <button class="tab-btn" id="tab-info" onclick="switchTab('info')">重要信息 (<span id="info-count">0</span>)</button>
     </div>
 
-    <!-- 待办区 -->
-    <section id="panel-todo">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">口水账速记 · 拆解待办</span>
-          <button class="link-btn" onclick="fillTodoDemo()">填入示例</button>
-        </div>
-        <textarea id="todo-input" placeholder="直接说话或打字，逗号/分号/换行可拆成多条待办&#10;例：下午3点给C客户回电话确认扬程，明天催小王离网图纸"></textarea>
-        <div class="input-foot">
-          <span class="hint">自动识别紧急/时间/对象</span>
-          <div class="btn-group">
-            <button class="btn" onclick="document.getElementById('todo-input').value=''">清空</button>
-            <button class="btn btn-primary" onclick="parseAndAddTodos()">一键拆解</button>
+    <div class="workspace">
+      <!-- 左栏：待办与提醒 -->
+      <section class="panel mobile-show" id="panel-todo">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">待办速记 · 口水话自动拆解</span>
+            <button class="link-btn" onclick="fillTodoDemo()">填入示例</button>
+          </div>
+          <textarea id="todo-input" placeholder="直接语音或打字，逗号/分号/换行可一次拆多条&#10;例：下午3点给C客户回电话确认扬程，明天催小王离网图纸"></textarea>
+          <div class="input-foot">
+            <span class="hint">自动识别紧急程度与时间</span>
+            <div class="btn-group">
+              <button class="btn" onclick="document.getElementById('todo-input').value=''">清空</button>
+              <button class="btn btn-primary" onclick="parseAndAddTodos()">一键拆解</button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="filters">
-          <div class="pills">
-            <button class="pill active" onclick="setFilter('all', this)">全部</button>
-            <button class="pill" onclick="setFilter('urgent', this)">紧急</button>
-            <button class="pill" onclick="setFilter('pending', this)">待跟进</button>
-            <button class="pill" onclick="setFilter('done', this)">已完成</button>
+        <div class="card">
+          <div class="filters">
+            <div class="pills">
+              <button class="pill active" onclick="setFilter('all', this)">全部</button>
+              <button class="pill" onclick="setFilter('urgent', this)">紧急</button>
+              <button class="pill" onclick="setFilter('pending', this)">待跟进</button>
+              <button class="pill" onclick="setFilter('done', this)">已完成</button>
+            </div>
+            <button class="link-btn" onclick="clearDone()">清空已完成</button>
           </div>
-          <button class="link-btn" onclick="clearDone()">清空已完成</button>
+          <div class="list" id="todo-list"></div>
         </div>
-        <div class="list" id="todo-list"></div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 重要信息区 -->
-    <section id="panel-info" style="display:none;">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">重要信息 · 口水话速记</span>
-          <button class="link-btn" onclick="fillInfoDemo()">填入示例</button>
-        </div>
-        <textarea id="info-input" placeholder="直接输入口水话，逗号/分号/换行自动拆成多条信息卡&#10;例：高原离网系统阴雨天按3天冗余报价，提灌水泵扬程超80米先核管道弯头损耗"></textarea>
-        <div class="input-foot">
-          <span class="hint">存底价、参数、客户约定</span>
-          <div class="btn-group">
-            <button class="btn" onclick="document.getElementById('info-input').value=''">清空</button>
-            <button class="btn btn-primary" onclick="parseAndAddInfos()">一键存入</button>
+      <!-- 右栏：重要信息 -->
+      <section class="panel" id="panel-info">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">重要信息 · 口水话速记</span>
+            <button class="link-btn" onclick="fillInfoDemo()">填入示例</button>
+          </div>
+          <textarea id="info-input" placeholder="随手记底价、参数、客户要求，逗号/分号/换行自动拆成多条&#10;例：高原离网系统阴雨天按3天冗余报价，提灌泵超80米核对管道水损"></textarea>
+          <div class="input-foot">
+            <span class="hint">自动归类底价、参数与客户约定</span>
+            <div class="btn-group">
+              <button class="btn" onclick="document.getElementById('info-input').value=''">清空</button>
+              <button class="btn btn-primary" onclick="parseAndAddInfos()">一键存入</button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">已存重要信息</span>
-          <input id="info-search" type="text" placeholder="搜索关键词..." oninput="renderInfos()" style="width:130px;padding:3px 6px;border:1px solid var(--border);border-radius:6px;font-size:12px;" />
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">已存重要信息 (<span id="info-count-2">0</span>)</span>
+            <input id="info-search" class="search-input" type="text" placeholder="搜客户/参数/底价..." oninput="renderInfos()" />
+          </div>
+          <div class="list" id="info-list"></div>
         </div>
-        <div class="list" id="info-list"></div>
-      </div>
-    </section>
+      </section>
+    </div>
   </div>
 
   <!-- 微信推送弹窗 -->
@@ -353,7 +408,7 @@
         <label>个人 Token（关注公众号 pushplus 推送加 获取）</label>
         <input id="wx-token" type="text" placeholder="粘贴你的 Token" />
       </div>
-      <div class="btn-group" style="justify-content:flex-end;margin-top:10px;">
+      <div class="btn-group" style="justify-content:flex-end;margin-top:12px;">
         <button class="btn" onclick="closeModal('wx-modal')">取消</button>
         <button class="btn" onclick="testWx()">测试推送</button>
         <button class="btn btn-primary" onclick="saveWx()">保存</button>
@@ -367,9 +422,9 @@
       <h3>数据备份与恢复（本地防丢）</h3>
       <div class="field">
         <label>当前数据（全选复制存微信收藏，或粘贴后点恢复）</label>
-        <textarea id="backup-text" style="min-height:140px;font-size:11px;"></textarea>
+        <textarea id="backup-text" style="min-height:140px;font-size:13px;"></textarea>
       </div>
-      <div class="btn-group" style="justify-content:flex-end;margin-top:10px;">
+      <div class="btn-group" style="justify-content:flex-end;margin-top:12px;">
         <button class="btn" onclick="closeModal('backup-modal')">关闭</button>
         <button class="btn" onclick="copyBackup()">复制备份</button>
         <button class="btn btn-primary" onclick="restoreBackup()">恢复数据</button>
@@ -380,7 +435,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // 动态注入内嵌 manifest，免去额外上传多个文件
+    // 动态注入内嵌 manifest
     (function initPWA() {
       const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230f766e'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='260' font-family='sans-serif' font-weight='bold' fill='%23ffffff'%3E%E5%90%AF%3C/text%3E%3C/svg%3E";
       const manifest = {
@@ -388,13 +443,18 @@
         short_name: "启超助理",
         start_url: location.href,
         display: "standalone",
-        background_color: "#f3f6f6",
+        background_color: "#f1f5f9",
         theme_color: "#0f766e",
         icons: [{ src: iconSvg, sizes: "512x512", type: "image/svg+xml" }]
       };
       const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
       document.getElementById("manifest-link").href = URL.createObjectURL(blob);
     })();
+
+    // 折叠屏开合切换时，强制刷新视口避免缩放比例错乱
+    window.addEventListener("resize", () => {
+      document.body.style.width = "100%";
+    });
 
     const KEYS = {
       todos: "qc_todos_v2",
@@ -409,11 +469,11 @@
     if (!todos.length && !localStorage.getItem("qc_init_v2")) {
       todos = [
         { id: Date.now() + 1, text: "给C客户回电话，确认山地提灌泵扬程与管道长度", who: "C客户", time: "今天 15:00", level: "urgent", done: false },
-        { id: Date.now() + 2, text: "催一下高原气象站离网供电图纸进度", who: "小王", time: "待确认时间", level: "warn", done: false }
+        { id: Date.now() + 2, text: "催一下高原气象站离网供电图纸进度", who: "小王", time: "待确认", level: "warn", done: false }
       ];
       infos = [
-        { id: Date.now() + 3, tag: "技术口径", text: "离网太阳能系统阴雨天冗余默认按3天估算，高原低温项目需核对电池放电倍率", time: "默认示例" },
-        { id: Date.now() + 4, tag: "提灌核价", text: "太阳能提灌水泵报价前先问清：垂直扬程、管道总长、日抽水量和晴雨条件", time: "默认示例" }
+        { id: Date.now() + 3, tag: "技术口径", text: "离网太阳能系统阴雨天冗余默认按3天估算，高原低温项目需核对电池放电倍率", time: "示例" },
+        { id: Date.now() + 4, tag: "提灌核价", text: "太阳能提灌水泵报价前先问清：垂直扬程、管道总长、日抽水量和晴雨条件", time: "示例" }
       ];
       localStorage.setItem("qc_init_v2", "1");
       saveData();
@@ -440,8 +500,8 @@
     updateClock(); setInterval(updateClock, 30000);
 
     function switchTab(t) {
-      document.getElementById("panel-todo").style.display = t === "todo" ? "block" : "none";
-      document.getElementById("panel-info").style.display = t === "info" ? "block" : "none";
+      document.getElementById("panel-todo").classList.toggle("mobile-show", t === "todo");
+      document.getElementById("panel-info").classList.toggle("mobile-show", t === "info");
       document.getElementById("tab-todo").classList.toggle("active", t === "todo");
       document.getElementById("tab-info").classList.toggle("active", t === "info");
     }
@@ -472,7 +532,7 @@
           id: Date.now() + i,
           text: p,
           who: whoMatch ? whoMatch[0] : "",
-          time: timeMatch ? timeMatch.join(" ") : "待确认",
+          time: timeMatch ? timeMatch.join(" ") : "",
           level,
           done: false
         });
@@ -488,10 +548,10 @@
       const parts = splitText(val);
       const nowStr = new Date().toLocaleDateString("zh-CN", { month: "2-digit", day: "2-digit" });
       parts.forEach((p, i) => {
-        let tag = "重要记录";
-        if (/价|钱|折扣|底价|成本|定金/.test(p)) tag = "报价底价";
-        else if (/扬程|功率|电压|电池|离网|水泵|图纸|参数/.test(p)) tag = "技术参数";
-        else if (/客户|总|姐|哥|电话|地址/.test(p)) tag = "客户约定";
+        let tag = "重要";
+        if (/价|钱|折扣|底价|成本|定金/.test(p)) tag = "底价";
+        else if (/扬程|功率|电压|电池|离网|水泵|图纸|参数/.test(p)) tag = "参数";
+        else if (/客户|总|姐|哥|电话|地址/.test(p)) tag = "客户";
         infos.unshift({ id: Date.now() + i, tag, text: p, time: nowStr });
       });
       document.getElementById("info-input").value = "";
@@ -544,18 +604,13 @@
           <div class="item ${t.done ? 'done' : ''}">
             <input class="chk" type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodo(${t.id})" />
             <div class="item-body">
-              <div class="item-meta">
-                <span class="tag ${cls}">${lbl}</span>
-                ${t.who ? `<span class="tag tag-normal">${escapeHtml(t.who)}</span>` : ""}
-                <span class="tag-time">${escapeHtml(t.time)}</span>
+              <div class="item-text">
+                <span class="inline-tag ${cls}">${lbl}</span>${t.who ? `<span class="inline-tag tag-normal">${escapeHtml(t.who)}</span>` : ""}${escapeHtml(t.text)}${t.time ? `<span class="inline-time">· ${escapeHtml(t.time)}</span>` : ""}
               </div>
-              <div class="item-text">${escapeHtml(t.text)}</div>
             </div>
             <div class="item-ops">
-              <div class="op-row">
-                <button class="mini-btn wx" onclick="pushWx('待办提醒', '${escapeAttr(t.text)}')">微信</button>
-                <button class="mini-btn del" onclick="delTodo(${t.id})">删</button>
-              </div>
+              <button class="mini-btn wx" onclick="pushWx('待办提醒', '${escapeAttr(t.text)}')">微信</button>
+              <button class="mini-btn del" onclick="delTodo(${t.id})">删</button>
             </div>
           </div>
         `;
@@ -564,6 +619,7 @@
 
     function renderInfos() {
       document.getElementById("info-count").textContent = infos.length;
+      document.getElementById("info-count-2").textContent = infos.length;
       const q = (document.getElementById("info-search").value || "").trim().toLowerCase();
       const rows = q ? infos.filter(x => (x.text + x.tag).toLowerCase().includes(q)) : infos;
       const list = document.getElementById("info-list");
@@ -574,17 +630,13 @@
       list.innerHTML = rows.map(x => `
         <div class="item">
           <div class="item-body">
-            <div class="item-meta">
-              <span class="tag tag-normal">${escapeHtml(x.tag)}</span>
-              <span class="tag-time">${escapeHtml(x.time)}</span>
+            <div class="item-text">
+              <span class="inline-tag tag-normal">${escapeHtml(x.tag)}</span>${escapeHtml(x.text)}<span class="inline-time">· ${escapeHtml(x.time)}</span>
             </div>
-            <div class="item-text">${escapeHtml(x.text)}</div>
           </div>
           <div class="item-ops">
-            <div class="op-row">
-              <button class="mini-btn wx" onclick="pushWx('重要信息', '${escapeAttr(x.text)}')">微信</button>
-              <button class="mini-btn del" onclick="delInfo(${x.id})">删</button>
-            </div>
+            <button class="mini-btn wx" onclick="pushWx('重要信息', '${escapeAttr(x.text)}')">微信</button>
+            <button class="mini-btn del" onclick="delInfo(${x.id})">删</button>
           </div>
         </div>
       `).join("");
@@ -597,7 +649,6 @@
       return String(s).replace(/['"\\]/g, "");
     }
 
-    // 微信推送
     function openWx() {
       document.getElementById("wx-token").value = localStorage.getItem(KEYS.token) || "";
       document.getElementById("wx-modal").classList.add("show");
@@ -624,7 +675,6 @@
       }).catch(() => toast("网络请求失败"));
     }
 
-    // 备份恢复
     function openBackup() {
       document.getElementById("backup-text").value = JSON.stringify({ todos, infos });
       document.getElementById("backup-modal").classList.add("show");
