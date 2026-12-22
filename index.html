@@ -250,7 +250,7 @@
             <span class="card-title">待办速记 · 口水话拆解</span>
             <button class="link-btn" onclick="fillTodoDemo()">填入示例</button>
           </div>
-          <textarea id="todo-input" placeholder="直接语音或打字，逗号/分号/换行可拆多条&#10;例：5分钟后喝水，半小时后给王总回电"></textarea>
+          <textarea id="todo-input" placeholder="直接语音或打字，逗号/分号/换行可拆多条&#10;例：10分钟之后给陈强打电话，半小时后回电"></textarea>
           <div class="input-foot">
             <span class="hint">点「日历」写进系统闹钟强提醒</span>
             <div class="btn-group">
@@ -543,7 +543,7 @@
       }).join("");
     }
 
-    function fillTodoDemo() { document.getElementById("todo-input").value = "5分钟后喝水，半小时后给王总回电"; }
+    function fillTodoDemo() { document.getElementById("todo-input").value = "10分钟之后给陈强打电话，半小时后回电"; }
     function parseAndAddTodos() {
       const val = document.getElementById("todo-input").value.trim();
       if (!val) return toast("先输入待办内容");
@@ -552,7 +552,7 @@
         let level = "normal";
         if (/紧急|马上|今天|立即|赶紧|立刻/.test(p)) level = "urgent";
         else if (/重要|催|明天|下周|签字|报价/.test(p)) level = "warn";
-        const timeMatch = p.match(/(半(?:个)?小时后?|(?:\d+|十一|十二|[一二两三四五六七八九十])\s*(?:分钟后?|(?:个)?小时后?)|今天|明天|后天|下周[一二三四五六日天]|上午|下午|晚上|\d{1,2}[:点]\d{0,2}|[一二两三四五六七八九十]{1,2}点半?)+/g);
+        const timeMatch = p.match(/(半(?:个)?小时后?|(?:\d+|十一|十二|[一二两三四五六七八九十])\s*(?:分钟(?:后|之后)?|(?:个)?小时(?:后|之后)?)|今天|明天|后天|下周[一二三四五六日天]|上午|下午|晚上|\d{1,2}[:点]\d{0,2}|[一二两三四五六七八九十]{1,2}点半?)+/g);
         todos.unshift({ id: Date.now() + i, text: p, time: timeMatch ? timeMatch.join(" ") : "", level, done: false, calAdded: false });
       });
       document.getElementById("todo-input").value = "";
@@ -649,10 +649,10 @@
         dt.setSeconds(0, 0);
 
         const cnMap = { "一":1,"二":2,"两":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10,"十一":11,"十二":12 };
-        const minAfterMatch = timeHint.match(/(\d+|十一|十二|[一二两三四五六七八九十])\s*分钟后?/);
-        const hourAfterMatch = timeHint.match(/(\d+|十一|十二|[一二两三四五六七八九十])\s*(?:个)?小时后?/);
+        const minAfterMatch = timeHint.match(/(\d+|十一|十二|[一二两三四五六七八九十])\s*分钟(?:后|之后)?/);
+        const hourAfterMatch = timeHint.match(/(\d+|十一|十二|[一二两三四五六七八九十])\s*(?:个)?小时(?:后|之后)?/);
 
-        if (/半(?:个)?小时后?/.test(timeHint)) {
+        if (/半(?:个)?小时(?:后|之后)?/.test(timeHint)) {
           dt.setMinutes(dt.getMinutes() + 30);
         } else if (minAfterMatch) {
           const m = isNaN(minAfterMatch[1]) ? (cnMap[minAfterMatch[1]] || 5) : parseInt(minAfterMatch[1], 10);
@@ -673,18 +673,35 @@
         }
       }
       const endDt = new Date(dt.getTime() + 30 * 60 * 1000);
-      const fmt = d => {
+      const fmtLocal = d => {
         const p = n => String(n).padStart(2, "0");
         return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
       };
+      const fmtUTC = d => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
       const ics = [
-        "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Qichao//Assistant//CN","BEGIN:VEVENT",
-        `UID:${id}-${Date.now()}@qichao`,`DTSTAMP:${fmt(new Date())}`,
-        `DTSTART:${fmt(dt)}`,`DTEND:${fmt(endDt)}`,
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Qichao//Assistant//CN",
+        "BEGIN:VTIMEZONE",
+        "TZID:Asia/Shanghai",
+        "BEGIN:STANDARD",
+        "DTSTART:19700101T000000",
+        "TZOFFSETFROM:+0800",
+        "TZOFFSETTO:+0800",
+        "END:STANDARD",
+        "END:VTIMEZONE",
+        "BEGIN:VEVENT",
+        `UID:${id}-${Date.now()}@qichao`,
+        `DTSTAMP:${fmtUTC(new Date())}`,
+        `DTSTART;TZID=Asia/Shanghai:${fmtLocal(dt)}`,
+        `DTEND;TZID=Asia/Shanghai:${fmtLocal(endDt)}`,
         `SUMMARY:${summary.replace(/\n/g, " ")}`,
         "BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY",`DESCRIPTION:${summary.replace(/\n/g, " ")}`,"END:VALARM",
-        "END:VEVENT","END:VCALENDAR"
+        "END:VEVENT",
+        "END:VCALENDAR"
       ].join("\r\n");
+
       const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a"); a.href = url; a.download = "启超提醒.ics";
