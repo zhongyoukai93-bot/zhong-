@@ -68,7 +68,6 @@
     }
     .container { width: 100%; max-width: 1440px; margin: 0 auto; padding: 12px; }
 
-    /* 外屏单屏切换栏 */
     .mobile-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -88,7 +87,6 @@
     .panel { display: none; }
     .panel.mobile-show { display: block; }
 
-    /* 折叠屏展开态（>= 760px）：三栏或双栏自适应分屏 */
     @media (min-width: 760px) {
       .mobile-tabs { display: none; }
       .workspace {
@@ -125,7 +123,6 @@
       border-radius: 8px; padding: 7px 12px; font-size: 14px; cursor: pointer;
     }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
-    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); font-weight: 600; }
 
     .filters { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
     .pills { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -219,14 +216,13 @@
     </div>
 
     <div class="workspace">
-      <!-- 1. 重点跟进闭环区 -->
       <section class="panel mobile-show" id="panel-followup">
         <div class="card">
           <div class="card-head">
             <span class="card-title">重点跟进 · 持续盯盘</span>
             <button class="link-btn" onclick="fillFuDemo()">填入示例</button>
           </div>
-          <textarea id="fu-input" placeholder="输入客户与下次联系节点，逗号/分号/换行可拆多条&#10;例：A客户 明天联系确认项目进程，B客户 下周二核对离网报价"></textarea>
+          <textarea id="fu-input" placeholder="输入客户与下次联系节点，逗号/分号/换行可拆多条&#10;例：A客户 明天上午联系确认项目进程，B客户 下周二核对离网报价"></textarea>
           <div class="input-foot">
             <span class="hint">成交后点「成交」直接删单</span>
             <div class="btn-group">
@@ -248,14 +244,13 @@
         </div>
       </section>
 
-      <!-- 2. 一次性待办与提醒区 -->
       <section class="panel" id="panel-todo">
         <div class="card">
           <div class="card-head">
             <span class="card-title">待办速记 · 口水话拆解</span>
             <button class="link-btn" onclick="fillTodoDemo()">填入示例</button>
           </div>
-          <textarea id="todo-input" placeholder="直接语音或打字，逗号/分号/换行可拆多条&#10;例：下午2点给王总打电话确认报价，催小王图纸"></textarea>
+          <textarea id="todo-input" placeholder="直接语音或打字，逗号/分号/换行可拆多条&#10;例：5分钟后喝水，半小时后给王总回电"></textarea>
           <div class="input-foot">
             <span class="hint">点「日历」写进系统闹钟强提醒</span>
             <div class="btn-group">
@@ -279,7 +274,6 @@
         </div>
       </section>
 
-      <!-- 3. 重要信息区 -->
       <section class="panel" id="panel-info">
         <div class="card">
           <div class="card-head">
@@ -307,7 +301,6 @@
     </div>
   </div>
 
-  <!-- 已联系·定下次弹窗 -->
   <div class="modal-mask" id="next-modal">
     <div class="modal">
       <h3>已联系 · 预约下次跟进</h3>
@@ -331,7 +324,6 @@
     </div>
   </div>
 
-  <!-- 微信推送弹窗 -->
   <div class="modal-mask" id="wx-modal">
     <div class="modal">
       <h3>PushPlus 微信推送设置</h3>
@@ -347,7 +339,6 @@
     </div>
   </div>
 
-  <!-- 备份弹窗 -->
   <div class="modal-mask" id="backup-modal">
     <div class="modal">
       <h3>数据备份与恢复</h3>
@@ -445,7 +436,6 @@
       return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    // 重点跟进操作
     function fillFuDemo() {
       document.getElementById("fu-input").value = "A客户 明天上午联系确认项目进程，B客户 下周二核对离网泵方案";
     }
@@ -553,8 +543,7 @@
       }).join("");
     }
 
-    // 一次性待办
-    function fillTodoDemo() { document.getElementById("todo-input").value = "下午2点给王总打电话确认报价，催小王图纸"; }
+    function fillTodoDemo() { document.getElementById("todo-input").value = "5分钟后喝水，半小时后给王总回电"; }
     function parseAndAddTodos() {
       const val = document.getElementById("todo-input").value.trim();
       if (!val) return toast("先输入待办内容");
@@ -563,7 +552,7 @@
         let level = "normal";
         if (/紧急|马上|今天|立即|赶紧|立刻/.test(p)) level = "urgent";
         else if (/重要|催|明天|下周|签字|报价/.test(p)) level = "warn";
-        const timeMatch = p.match(/(今天|明天|后天|下周[一二三四五六日天]|上午|下午|晚上|\d{1,2}[:点]\d{0,2}|[一二两三四五六七八九十]{1,2}点半?)+/g);
+        const timeMatch = p.match(/(半(?:个)?小时后?|(?:\d+|十一|十二|[一二两三四五六七八九十])\s*(?:分钟后?|(?:个)?小时后?)|今天|明天|后天|下周[一二三四五六日天]|上午|下午|晚上|\d{1,2}[:点]\d{0,2}|[一二两三四五六七八九十]{1,2}点半?)+/g);
         todos.unshift({ id: Date.now() + i, text: p, time: timeMatch ? timeMatch.join(" ") : "", level, done: false, calAdded: false });
       });
       document.getElementById("todo-input").value = "";
@@ -600,7 +589,7 @@
               </div>
             </div>
             <div class="item-ops">
-              <button class="mini-btn cal" onclick="exportCalendar('${escapeAttr(t.text)}', '${escapeAttr(t.time || "")}', 'todo', ${t.id})">日历</button>
+              <button class="mini-btn cal" onclick="exportCalendar('${escapeAttr(t.text)}', '${escapeAttr(t.text + " " + (t.time || ""))}', 'todo', ${t.id})">日历</button>
               <button class="mini-btn wx" onclick="pushWx('待办提醒', '${escapeAttr(t.text)}')">微信</button>
               <button class="mini-btn del" onclick="delTodo(${t.id})">删</button>
             </div>
@@ -609,7 +598,6 @@
       }).join("");
     }
 
-    // 重要信息 + 多词空格搜索
     function fillInfoDemo() { document.getElementById("info-input").value = "水泵质保18个月，离网控制器质保24个月，光伏板质保25年功率"; }
     function parseAndAddInfos() {
       const val = document.getElementById("info-input").value.trim();
@@ -654,21 +642,35 @@
       `).join("");
     }
 
-    // 导出 .ics 强提醒
     function exportCalendar(summary, timeHint, sourceType, id) {
       let dt = new Date(timeHint);
-      if (isNaN(dt.getTime())) {
-        dt = new Date(); dt.setSeconds(0, 0);
-        if (/明天/.test(timeHint)) dt.setDate(dt.getDate() + 1);
-        else if (/后天/.test(timeHint)) dt.setDate(dt.getDate() + 2);
+      if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(timeHint) || isNaN(dt.getTime())) {
+        dt = new Date();
+        dt.setSeconds(0, 0);
+
         const cnMap = { "一":1,"二":2,"两":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10,"十一":11,"十二":12 };
-        let hour = null, min = 0;
-        const numMatch = timeHint.match(/(\d{1,2})[:点](\d{1,2})?/);
-        const cnMatch = timeHint.match(/(十一|十二|[一二两三四五六七八九十])点(半)?/);
-        if (numMatch) { hour = parseInt(numMatch[1], 10); min = numMatch[2] ? parseInt(numMatch[2], 10) : 0; }
-        else if (cnMatch) { hour = cnMap[cnMatch[1]] || 9; min = cnMatch[2] ? 30 : 0; }
-        if (hour !== null) { if (/下午|晚上|今晚/.test(timeHint) && hour < 12) hour += 12; dt.setHours(hour, min, 0, 0); }
-        else dt.setHours(dt.getHours() + 1, 0, 0, 0);
+        const minAfterMatch = timeHint.match(/(\d+|十一|十二|[一二两三四五六七八九十])\s*分钟后?/);
+        const hourAfterMatch = timeHint.match(/(\d+|十一|十二|[一二两三四五六七八九十])\s*(?:个)?小时后?/);
+
+        if (/半(?:个)?小时后?/.test(timeHint)) {
+          dt.setMinutes(dt.getMinutes() + 30);
+        } else if (minAfterMatch) {
+          const m = isNaN(minAfterMatch[1]) ? (cnMap[minAfterMatch[1]] || 5) : parseInt(minAfterMatch[1], 10);
+          dt.setMinutes(dt.getMinutes() + m);
+        } else if (hourAfterMatch) {
+          const h = isNaN(hourAfterMatch[1]) ? (cnMap[hourAfterMatch[1]] || 1) : parseInt(hourAfterMatch[1], 10);
+          dt.setHours(dt.getHours() + h);
+        } else {
+          if (/明天/.test(timeHint)) dt.setDate(dt.getDate() + 1);
+          else if (/后天/.test(timeHint)) dt.setDate(dt.getDate() + 2);
+          let hour = null, min = 0;
+          const numMatch = timeHint.match(/(\d{1,2})[:点](\d{1,2})?/);
+          const cnMatch = timeHint.match(/(十一|十二|[一二两三四五六七八九十])点(半)?/);
+          if (numMatch) { hour = parseInt(numMatch[1], 10); min = numMatch[2] ? parseInt(numMatch[2], 10) : 0; }
+          else if (cnMatch) { hour = cnMap[cnMatch[1]] || 9; min = cnMatch[2] ? 30 : 0; }
+          if (hour !== null) { if (/下午|晚上|今晚/.test(timeHint) && hour < 12) hour += 12; dt.setHours(hour, min, 0, 0); }
+          else dt.setHours(dt.getHours() + 1, 0, 0, 0);
+        }
       }
       const endDt = new Date(dt.getTime() + 30 * 60 * 1000);
       const fmt = d => {
