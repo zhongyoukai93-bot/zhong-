@@ -115,6 +115,7 @@
     }
     textarea { resize: vertical; min-height: 64px; }
     textarea:focus, input:focus { border-color: var(--primary); }
+    .stack-gap { display: flex; flex-direction: column; gap: 8px; }
     .input-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; flex-wrap: wrap; }
     .hint { font-size: 12px; color: var(--muted); }
     .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -134,7 +135,7 @@
 
     .list { display: flex; flex-direction: column; gap: 7px; }
     .item {
-      display: flex; align-items: flex-start; gap: 9px; padding: 9px 10px;
+      display: flex; align-items: flex-start; gap: 9px; padding: 10px;
       border: 1px solid var(--border); border-radius: 10px; background: #fff;
     }
     .item.done { opacity: 0.55; background: #f8fafc; }
@@ -142,7 +143,11 @@
     .chk { width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; cursor: pointer; margin-top: 2px; }
     .item-body { flex: 1; min-width: 0; }
     .item-text { font-size: 15px; color: var(--text); word-break: break-word; line-height: 1.4; }
-    .item-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .item-title-btn {
+      background: none; border: none; padding: 0; text-align: left; cursor: pointer;
+      font-size: 15px; font-weight: 700; color: var(--text); display: inline;
+    }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
     .inline-tag {
       display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px;
       font-weight: 600; margin-right: 4px; vertical-align: 1px;
@@ -153,21 +158,25 @@
     .tag-cal-on { background: var(--cal-bg); color: var(--cal); }
     .inline-time { font-size: 12px; color: var(--muted); margin-left: 5px; white-space: nowrap; }
 
-    .item-ops { display: flex; gap: 5px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; max-width: 148px; }
+    .item-ops { display: flex; gap: 5px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; max-width: 154px; }
     .mini-btn {
       font-size: 12px; padding: 4px 7px; border-radius: 6px; border: 1px solid var(--border);
       background: #f8fafc; color: var(--text); cursor: pointer; white-space: nowrap;
     }
+    .mini-btn.edit { border-color: #cbd5e1; background: #f1f5f9; color: #0f172a; font-weight: 500; }
+    .mini-btn.copy { border-color: #99f6e4; background: var(--primary-light); color: var(--primary); font-weight: 600; }
     .mini-btn.cal { border-color: #bfdbfe; background: var(--cal-bg); color: var(--cal); font-weight: 500; }
     .mini-btn.next { border-color: #fde68a; background: var(--warn-bg); color: #b45309; font-weight: 600; }
     .mini-btn.deal { border-color: #a7f3d0; background: var(--ok-bg); color: var(--ok); font-weight: 600; }
     .mini-btn.wx { border-color: #a7f3d0; background: var(--ok-bg); color: var(--ok); }
     .mini-btn.del { color: var(--danger); border-color: #fecaca; background: var(--danger-bg); }
 
-    .history-box {
-      margin-top: 6px; padding: 7px 9px; background: #f8fafc; border-radius: 8px;
-      border: 1px dashed #cbd5e1; font-size: 12px; color: #334155;
+    .content-box, .history-box {
+      margin-top: 7px; padding: 8px 10px; background: #f8fafc; border-radius: 8px;
+      border: 1px solid #e2e8f0; font-size: 14px; color: #1e293b;
+      white-space: pre-wrap; word-break: break-word; line-height: 1.5;
     }
+    .history-box { border-style: dashed; border-color: #cbd5e1; font-size: 12px; color: #334155; }
     .history-row { padding: 2px 0; border-bottom: 1px solid #e2e8f0; }
     .history-row:last-child { border-bottom: none; }
 
@@ -216,6 +225,7 @@
     </div>
 
     <div class="workspace">
+      <!-- 1. 重点跟进 -->
       <section class="panel mobile-show" id="panel-followup">
         <div class="card">
           <div class="card-head">
@@ -224,7 +234,7 @@
           </div>
           <textarea id="fu-input" placeholder="输入客户与下次联系节点，逗号/分号/换行可拆多条&#10;例：A客户 明天上午联系确认项目进程，B客户 下周二核对离网报价"></textarea>
           <div class="input-foot">
-            <span class="hint">成交后点「成交」直接删单</span>
+            <span class="hint">支持随时编辑 · 成交直接删单</span>
             <div class="btn-group">
               <button class="btn" onclick="document.getElementById('fu-input').value=''">清空</button>
               <button class="btn btn-primary" onclick="addFollowups()">加入跟进</button>
@@ -244,6 +254,7 @@
         </div>
       </section>
 
+      <!-- 2. 待办提醒 -->
       <section class="panel" id="panel-todo">
         <div class="card">
           <div class="card-head">
@@ -252,7 +263,7 @@
           </div>
           <textarea id="todo-input" placeholder="直接语音或打字，逗号/分号/换行可拆多条&#10;例：10分钟之后给陈强打电话，半小时后回电"></textarea>
           <div class="input-foot">
-            <span class="hint">点「日历」写进系统闹钟强提醒</span>
+            <span class="hint">支持随时编辑 · 点「日历」导日程</span>
             <div class="btn-group">
               <button class="btn" onclick="document.getElementById('todo-input').value=''">清空</button>
               <button class="btn btn-primary" onclick="parseAndAddTodos()">一键拆解</button>
@@ -274,18 +285,22 @@
         </div>
       </section>
 
+      <!-- 3. 重要信息（名称 + 内容） -->
       <section class="panel" id="panel-info">
         <div class="card">
           <div class="card-head">
-            <span class="card-title">重要信息 · 口水话速记</span>
+            <span class="card-title">重要信息 · 名称与内容</span>
             <button class="link-btn" onclick="fillInfoDemo()">填入示例</button>
           </div>
-          <textarea id="info-input" placeholder="记各产品质保、底价、参数，逗号/分号/换行拆多条&#10;例：水泵质保18个月，离网控制器质保24个月"></textarea>
+          <div class="stack-gap">
+            <input id="info-title-input" type="text" placeholder="名称（如：产品质保、报价底线）" />
+            <textarea id="info-content-input" placeholder="内容（如：直流水泵质保18个月，离网控制器质保24个月）"></textarea>
+          </div>
           <div class="input-foot">
-            <span class="hint">支持空格多词搜索</span>
+            <span class="hint">支持空格多词搜索 · 点名称看内容</span>
             <div class="btn-group">
-              <button class="btn" onclick="document.getElementById('info-input').value=''">清空</button>
-              <button class="btn btn-primary" onclick="parseAndAddInfos()">一键存入</button>
+              <button class="btn" onclick="clearInfoInputs()">清空</button>
+              <button class="btn btn-primary" onclick="addInfoItem()">存入信息</button>
             </div>
           </div>
         </div>
@@ -301,6 +316,30 @@
     </div>
   </div>
 
+  <!-- 统一编辑弹窗 -->
+  <div class="modal-mask" id="edit-modal">
+    <div class="modal">
+      <h3 id="edit-modal-title">编辑内容</h3>
+      <div class="field" id="edit-title-wrap">
+        <label id="edit-title-label">名称 / 标题</label>
+        <input id="edit-title-input" type="text" />
+      </div>
+      <div class="field">
+        <label id="edit-content-label">详细内容</label>
+        <textarea id="edit-content-input" style="min-height:110px;"></textarea>
+      </div>
+      <div class="field" id="edit-extra-wrap" style="display:none;">
+        <label id="edit-extra-label">附加信息</label>
+        <input id="edit-extra-input" type="text" />
+      </div>
+      <div class="btn-group" style="justify-content:flex-end;margin-top:12px;">
+        <button class="btn" onclick="closeModal('edit-modal')">取消</button>
+        <button class="btn btn-primary" onclick="saveEditModal()">保存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 已联系·定下次弹窗 -->
   <div class="modal-mask" id="next-modal">
     <div class="modal">
       <h3>已联系 · 预约下次跟进</h3>
@@ -324,6 +363,7 @@
     </div>
   </div>
 
+  <!-- 微信推送弹窗 -->
   <div class="modal-mask" id="wx-modal">
     <div class="modal">
       <h3>PushPlus 微信推送设置</h3>
@@ -339,6 +379,7 @@
     </div>
   </div>
 
+  <!-- 备份弹窗 -->
   <div class="modal-mask" id="backup-modal">
     <div class="modal">
       <h3>数据备份与恢复</h3>
@@ -373,13 +414,29 @@
     let currentFilter = "all";
     let currentFuFilter = "all";
     let activeFuId = null;
+    let editCtx = null;
     let expandedLogs = {};
+    let expandedInfos = {};
 
     let followups = JSON.parse(localStorage.getItem(KEYS.followups) || "[]");
     let todos = JSON.parse(localStorage.getItem(KEYS.todos) || "[]");
     let infos = JSON.parse(localStorage.getItem(KEYS.infos) || "[]");
 
-    if (!followups.length && !todos.length && !localStorage.getItem("qc_init_v3")) {
+    // 兼容旧版重要信息结构（无 title 字段时自动拆出名称）
+    infos = infos.map(x => {
+      if (x && typeof x.title === "string" && x.title.trim()) return x;
+      const raw = (x && x.text) || "";
+      const split = raw.split(/[：:]/);
+      return {
+        id: x.id || Date.now() + Math.random(),
+        tag: x.tag || "重要",
+        title: split.length > 1 ? split[0].trim() : (x.tag || "重要信息"),
+        text: split.length > 1 ? split.slice(1).join("：").trim() : raw,
+        time: x.time || ""
+      };
+    });
+
+    if (!followups.length && !todos.length && !infos.length && !localStorage.getItem("qc_init_v4")) {
       const tomorrow = new Date(Date.now() + 86400000);
       tomorrow.setHours(9, 30, 0, 0);
       followups = [{
@@ -390,12 +447,11 @@
         calAdded: false,
         logs: [{ time: "建档", note: "重点项目，成交前持续跟进" }]
       }];
-      todos = [{ id: Date.now() + 2, text: "下午2点给王总打电话确认报价", who: "王总", time: "今天 14:00", level: "urgent", done: false, calAdded: false }];
+      todos = [{ id: Date.now() + 2, text: "下午2点给王总打电话确认报价", time: "今天 14:00", level: "urgent", done: false, calAdded: false }];
       infos = [
-        { id: Date.now() + 3, tag: "质保", text: "直流提灌水泵质保18个月，现场需留存铭牌照片", time: "示例" },
-        { id: Date.now() + 4, tag: "质保", text: "离网逆变器与控制器质保24个月，进水雷击不在保", time: "示例" }
+        { id: Date.now() + 3, tag: "质保", title: "产品质保", text: "直流提灌水泵质保18个月；离网逆变器与控制器质保24个月；光伏板质保25年功率", time: "示例" }
       ];
-      localStorage.setItem("qc_init_v3", "1");
+      localStorage.setItem("qc_init_v4", "1");
       saveData();
     }
 
@@ -435,7 +491,101 @@
       const pad = n => String(n).padStart(2, "0");
       return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
+    function copyText(text, label = "已复制内容") {
+      if (!text) return toast("没有可复制的内容");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast(label); } catch (e) { toast("复制失败"); }
+      document.body.removeChild(ta);
+    }
 
+    // 统一编辑弹窗
+    function openEditModal(type, id) {
+      editCtx = { type, id };
+      const titleWrap = document.getElementById("edit-title-wrap");
+      const extraWrap = document.getElementById("edit-extra-wrap");
+      titleWrap.style.display = "block";
+      extraWrap.style.display = "none";
+
+      if (type === "followup") {
+        const item = followups.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById("edit-modal-title").textContent = "编辑重点跟进";
+        document.getElementById("edit-title-label").textContent = "客户 / 标题";
+        document.getElementById("edit-title-input").value = item.customer || "";
+        document.getElementById("edit-content-label").textContent = "跟进目标 / 内容";
+        document.getElementById("edit-content-input").value = item.goal || "";
+        extraWrap.style.display = "block";
+        document.getElementById("edit-extra-label").textContent = "下次联系时间";
+        document.getElementById("edit-extra-input").value = item.nextAt || "";
+      } else if (type === "todo") {
+        const item = todos.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById("edit-modal-title").textContent = "编辑待办提醒";
+        titleWrap.style.display = "none";
+        document.getElementById("edit-content-label").textContent = "待办内容";
+        document.getElementById("edit-content-input").value = item.text || "";
+        extraWrap.style.display = "block";
+        document.getElementById("edit-extra-label").textContent = "时间提示（如：10分钟之后、今天 14:00）";
+        document.getElementById("edit-extra-input").value = item.time || "";
+      } else if (type === "info") {
+        const item = infos.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById("edit-modal-title").textContent = "编辑重要信息";
+        document.getElementById("edit-title-label").textContent = "名称（如：产品质保）";
+        document.getElementById("edit-title-input").value = item.title || "";
+        document.getElementById("edit-content-label").textContent = "详细内容（方便直接复制发客户）";
+        document.getElementById("edit-content-input").value = item.text || "";
+      }
+      document.getElementById("edit-modal").classList.add("show");
+    }
+
+    function saveEditModal() {
+      if (!editCtx) return;
+      const { type, id } = editCtx;
+      const titleVal = document.getElementById("edit-title-input").value.trim();
+      const contentVal = document.getElementById("edit-content-input").value.trim();
+      const extraVal = document.getElementById("edit-extra-input").value.trim();
+
+      if (type === "followup") {
+        const item = followups.find(x => x.id === id);
+        if (!item) return;
+        if (titleVal) item.customer = titleVal;
+        if (contentVal) item.goal = contentVal;
+        if (extraVal !== item.nextAt) {
+          item.nextAt = extraVal;
+          item.calAdded = false;
+        }
+        saveData(); renderFollowups();
+      } else if (type === "todo") {
+        const item = todos.find(x => x.id === id);
+        if (!item) return;
+        if (contentVal) item.text = contentVal;
+        item.time = extraVal;
+        item.calAdded = false;
+        saveData(); renderTodos();
+      } else if (type === "info") {
+        const item = infos.find(x => x.id === id);
+        if (!item) return;
+        item.title = titleVal || "重要信息";
+        item.text = contentVal;
+        item.tag = detectInfoTag(item.title + " " + item.text);
+        saveData(); renderInfos();
+      }
+      closeModal("edit-modal");
+      toast("已保存修改");
+    }
+
+    // 重点跟进
     function fillFuDemo() {
       document.getElementById("fu-input").value = "A客户 明天上午联系确认项目进程，B客户 下周二核对离网泵方案";
     }
@@ -534,6 +684,7 @@
               ${logsHtml}
             </div>
             <div class="item-ops">
+              <button class="mini-btn edit" onclick="openEditModal('followup', ${x.id})">编辑</button>
               <button class="mini-btn next" onclick="openNextModal(${x.id})">定下次</button>
               <button class="mini-btn cal" onclick="exportCalendar('${escapeAttr(x.customer + "：" + x.goal)}', '${escapeAttr(x.nextAt)}', 'fu', ${x.id})">日历</button>
               <button class="mini-btn deal" onclick="closeDeal(${x.id})">成交</button>
@@ -543,6 +694,7 @@
       }).join("");
     }
 
+    // 待办提醒
     function fillTodoDemo() { document.getElementById("todo-input").value = "10分钟之后给陈强打电话，半小时后回电"; }
     function parseAndAddTodos() {
       const val = document.getElementById("todo-input").value.trim();
@@ -552,7 +704,7 @@
         let level = "normal";
         if (/紧急|马上|今天|立即|赶紧|立刻/.test(p)) level = "urgent";
         else if (/重要|催|明天|下周|签字|报价/.test(p)) level = "warn";
-        const timeMatch = p.match(/(半(?:个)?小时后?|(?:\d+|十一|十二|[一二两三四五六七八九十])\s*(?:分钟(?:后|之后)?|(?:个)?小时(?:后|之后)?)|今天|明天|后天|下周[一二三四五六日天]|上午|下午|晚上|\d{1,2}[:点]\d{0,2}|[一二两三四五六七八九十]{1,2}点半?)+/g);
+        const timeMatch = p.match(/(半(?:个)?小时(?:后|之后)?|(?:\d+|十一|十二|[一二两三四五六七八九十])\s*(?:分钟(?:后|之后)?|(?:个)?小时(?:后|之后)?)|今天|明天|后天|下周[一二三四五六日天]|上午|下午|晚上|\d{1,2}[:点]\d{0,2}|[一二两三四五六七八九十]{1,2}点半?)+/g);
         todos.unshift({ id: Date.now() + i, text: p, time: timeMatch ? timeMatch.join(" ") : "", level, done: false, calAdded: false });
       });
       document.getElementById("todo-input").value = "";
@@ -589,6 +741,7 @@
               </div>
             </div>
             <div class="item-ops">
+              <button class="mini-btn edit" onclick="openEditModal('todo', ${t.id})">编辑</button>
               <button class="mini-btn cal" onclick="exportCalendar('${escapeAttr(t.text)}', '${escapeAttr(t.text + " " + (t.time || ""))}', 'todo', ${t.id})">日历</button>
               <button class="mini-btn wx" onclick="pushWx('待办提醒', '${escapeAttr(t.text)}')">微信</button>
               <button class="mini-btn del" onclick="delTodo(${t.id})">删</button>
@@ -598,21 +751,36 @@
       }).join("");
     }
 
-    function fillInfoDemo() { document.getElementById("info-input").value = "水泵质保18个月，离网控制器质保24个月，光伏板质保25年功率"; }
-    function parseAndAddInfos() {
-      const val = document.getElementById("info-input").value.trim();
-      if (!val) return toast("先输入重要信息");
-      const parts = splitText(val);
+    // 重要信息（名称 + 内容，折叠查看 + 一键复制）
+    function detectInfoTag(s) {
+      if (/质保|售后|保修/.test(s)) return "质保";
+      if (/价|钱|折扣|底价|成本/.test(s)) return "底价";
+      if (/扬程|功率|电压|电池|水泵|参数/.test(s)) return "参数";
+      return "重要";
+    }
+    function fillInfoDemo() {
+      document.getElementById("info-title-input").value = "产品质保";
+      document.getElementById("info-content-input").value = "直流水泵质保18个月；离网逆变器与控制器质保24个月；光伏板质保25年功率";
+    }
+    function clearInfoInputs() {
+      document.getElementById("info-title-input").value = "";
+      document.getElementById("info-content-input").value = "";
+    }
+    function addInfoItem() {
+      const title = document.getElementById("info-title-input").value.trim();
+      const text = document.getElementById("info-content-input").value.trim();
+      if (!title && !text) return toast("先填名称或内容");
       const nowStr = new Date().toLocaleDateString("zh-CN", { month: "2-digit", day: "2-digit" });
-      parts.forEach((p, i) => {
-        let tag = "重要";
-        if (/质保|售后|保修/.test(p)) tag = "质保";
-        else if (/价|钱|折扣|底价|成本/.test(p)) tag = "底价";
-        else if (/扬程|功率|电压|电池|水泵|参数/.test(p)) tag = "参数";
-        infos.unshift({ id: Date.now() + i, tag, text: p, time: nowStr });
-      });
-      document.getElementById("info-input").value = "";
-      saveData(); renderInfos(); toast(`已存入 ${parts.length} 条重要信息`);
+      const finalTitle = title || "重要信息";
+      const newId = Date.now();
+      infos.unshift({ id: newId, tag: detectInfoTag(finalTitle + " " + text), title: finalTitle, text, time: nowStr });
+      expandedInfos[newId] = false;
+      clearInfoInputs();
+      saveData(); renderInfos(); toast("已存入重要信息");
+    }
+    function toggleInfoExpand(id) {
+      expandedInfos[id] = !expandedInfos[id];
+      renderInfos();
     }
     function delInfo(id) { infos = infos.filter(x => x.id !== id); saveData(); renderInfos(); }
 
@@ -623,25 +791,43 @@
       const terms = rawQ ? rawQ.split(/\s+/).filter(Boolean) : [];
       const rows = terms.length
         ? infos.filter(x => {
-            const hay = (x.text + " " + x.tag).toLowerCase();
+            const hay = ((x.title || "") + " " + (x.text || "") + " " + (x.tag || "")).toLowerCase();
             return terms.every(term => hay.includes(term));
           })
         : infos;
       const list = document.getElementById("info-list");
       if (!rows.length) { list.innerHTML = `<div class="empty">没有匹配的重要信息</div>`; return; }
-      list.innerHTML = rows.map(x => `
-        <div class="item">
-          <div class="item-body">
-            <div class="item-text"><span class="inline-tag tag-normal">${escapeHtml(x.tag)}</span>${escapeHtml(x.text)}<span class="inline-time">· ${escapeHtml(x.time)}</span></div>
+
+      list.innerHTML = rows.map(x => {
+        const isOpen = !!expandedInfos[x.id] || terms.length > 0;
+        const boxHtml = isOpen
+          ? `<div class="content-box">${escapeHtml(x.text || "（暂无内容）")}</div>`
+          : "";
+        return `
+          <div class="item">
+            <div class="item-body">
+              <div>
+                <span class="inline-tag tag-normal">${escapeHtml(x.tag || "重要")}</span>
+                <button class="item-title-btn" onclick="toggleInfoExpand(${x.id})">${escapeHtml(x.title || "未命名")}</button>
+                <span class="inline-time">· ${escapeHtml(x.time || "")}</span>
+              </div>
+              <div class="item-sub">
+                <a href="javascript:void(0)" onclick="toggleInfoExpand(${x.id})" style="color:var(--primary);text-decoration:none;">${isOpen ? "收起内容" : "点开查看内容"}</a>
+              </div>
+              ${boxHtml}
+            </div>
+            <div class="item-ops">
+              <button class="mini-btn copy" onclick="copyText('${escapeAttr(x.text || "")}', '已复制内容，可直接发客户')">复制内容</button>
+              <button class="mini-btn edit" onclick="openEditModal('info', ${x.id})">编辑</button>
+              <button class="mini-btn wx" onclick="pushWx('${escapeAttr(x.title || "重要信息")}', '${escapeAttr(x.text || "")}')">微信</button>
+              <button class="mini-btn del" onclick="delInfo(${x.id})">删</button>
+            </div>
           </div>
-          <div class="item-ops">
-            <button class="mini-btn wx" onclick="pushWx('重要信息', '${escapeAttr(x.text)}')">微信</button>
-            <button class="mini-btn del" onclick="delInfo(${x.id})">删</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
+    // 导出 .ics（固定中国时区 Asia/Shanghai）
     function exportCalendar(summary, timeHint, sourceType, id) {
       let dt = new Date(timeHint);
       if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(timeHint) || isNaN(dt.getTime())) {
@@ -735,11 +921,7 @@
     }
 
     function openBackup() { document.getElementById("backup-text").value = JSON.stringify({ followups, todos, infos }); document.getElementById("backup-modal").classList.add("show"); }
-    function copyBackup() {
-      const ta = document.getElementById("backup-text"); ta.select();
-      navigator.clipboard ? navigator.clipboard.writeText(ta.value) : document.execCommand("copy");
-      toast("已复制备份");
-    }
+    function copyBackup() { copyText(document.getElementById("backup-text").value, "已复制备份"); }
     function restoreBackup() {
       try {
         const obj = JSON.parse(document.getElementById("backup-text").value);
