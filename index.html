@@ -169,7 +169,6 @@
     .mini-btn.cal { border-color: #bfdbfe; background: var(--cal-bg); color: var(--cal); font-weight: 500; }
     .mini-btn.next { border-color: #fde68a; background: var(--warn-bg); color: var(--warn); font-weight: 600; }
     .mini-btn.deal { border-color: #6ee7b7; background: var(--ok-bg); color: var(--ok); font-weight: 600; }
-    .mini-btn.wx { border-color: #6ee7b7; background: var(--ok-bg); color: var(--ok); }
     .mini-btn.del { color: var(--danger); border-color: #fca5a5; background: var(--danger-bg); }
 
     .content-box, .history-box {
@@ -214,7 +213,6 @@
     </div>
     <div class="header-actions">
       <button class="h-btn" onclick="openBackup()">备份</button>
-      <button class="h-btn" onclick="openWx()">微信设置</button>
     </div>
   </header>
 
@@ -356,21 +354,6 @@
     </div>
   </div>
 
-  <div class="modal-mask" id="wx-modal">
-    <div class="modal">
-      <h3>PushPlus 微信推送设置</h3>
-      <div class="field">
-        <label>个人 Token（需自行在 PushPlus 实名认证后填入）</label>
-        <input id="wx-token" type="text" placeholder="粘贴你的个人 Token" />
-      </div>
-      <div class="btn-group" style="justify-content:flex-end;margin-top:12px;">
-        <button class="btn" onclick="closeModal('wx-modal')">取消</button>
-        <button class="btn" onclick="testWx()">测试推送</button>
-        <button class="btn btn-primary" onclick="saveWx()">保存</button>
-      </div>
-    </div>
-  </div>
-
   <div class="modal-mask" id="backup-modal">
     <div class="modal">
       <h3>数据备份与恢复</h3>
@@ -416,7 +399,6 @@
       followups: "vivo_x_fold5_followups_v1",
       todos: "vivo_x_fold5_todos_v1",
       infos: "vivo_x_fold5_infos_v1",
-      token: "vivo_x_fold5_wx_token",
       inited: "vivo_x_fold5_init_v1"
     };
 
@@ -503,10 +485,10 @@
     }
     function splitText(raw) { return raw.split(/[，,；;\n]+/).map(function(s) { return s.trim(); }).filter(Boolean); }
     function copyInfoById(id) {
-  var item = infos.find(function(x) { return x.id === id; });
-  if (!item || !item.text) return toast("没有可复制的内容");
-  copyText(item.text, "已复制内容，可直接发客户");
-}
+      var item = infos.find(function(x) { return x.id === id; });
+      if (!item || !item.text) return toast("没有可复制的内容");
+      copyText(item.text, "已复制内容，可直接发客户");
+    }
     function copyText(text, label) {
       label = label || "已复制内容";
       if (!text) return toast("没有可复制的内容");
@@ -723,7 +705,6 @@
           + '</div></div><div class="item-ops">'
           + '<button class="mini-btn edit" onclick="openEditModal(\'todo\', ' + t.id + ')">编辑</button>'
           + '<button class="mini-btn cal" onclick="exportCalendar(\'' + escapeAttr(t.text) + '\', \'' + escapeAttr(t.text + " " + (t.time || "")) + '\', \'todo\', ' + t.id + ')">日历</button>'
-          + '<button class="mini-btn wx" onclick="pushWx(\'待办提醒\', \'' + escapeAttr(t.text) + '\')">微信</button>'
           + '<button class="mini-btn del" onclick="delTodo(' + t.id + ')">删</button>'
           + '</div></div>';
       }).join("");
@@ -781,9 +762,8 @@
           + '<span class="inline-time">· ' + escapeHtml(x.time || "") + '</span></div>'
           + '<div class="item-sub"><a href="javascript:void(0)" onclick="toggleInfoExpand(' + x.id + ')" style="color:var(--primary);text-decoration:none;">' + (isOpen ? "收起内容" : "点开查看内容") + '</a></div>'
           + boxHtml + '</div><div class="item-ops">'
-          + + '<button class="mini-btn copy" onclick="copyInfoById(' + x.id + ')">复制内容</button>'
+          + '<button class="mini-btn copy" onclick="copyInfoById(' + x.id + ')">复制内容</button>'
           + '<button class="mini-btn edit" onclick="openEditModal(\'info\', ' + x.id + ')">编辑</button>'
-          + '<button class="mini-btn wx" onclick="pushWx(\'' + escapeAttr(x.title || "重要信息") + '\', \'' + escapeAttr(x.text || "") + '\')">微信</button>'
           + '<button class="mini-btn del" onclick="delInfo(' + x.id + ')">删</button>'
           + '</div></div>';
       }).join("");
@@ -840,24 +820,6 @@
 
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function(c) { return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]; }); }
     function escapeAttr(s) { return String(s).replace(/['"\\]/g, ""); }
-
-    function openWx() { document.getElementById("wx-token").value = safeGet(KEYS.token, ""); document.getElementById("wx-modal").classList.add("show"); }
-    function saveWx() { safeSet(KEYS.token, document.getElementById("wx-token").value.trim()); closeModal("wx-modal"); toast("已保存 Token"); }
-    function testWx() {
-      var tk = document.getElementById("wx-token").value.trim();
-      if (!tk) return toast("先填 Token");
-      safeSet(KEYS.token, tk); pushWx("随身助理测试", "微信推送链路已打通！");
-    }
-    function pushWx(title, content) {
-      var tk = safeGet(KEYS.token, "");
-      if (!tk) { openWx(); return toast("请先填你自己的 Token"); }
-      fetch("https://www.pushplus.plus/send", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: tk, title: title, content: content, template: "txt" })
-      }).then(function(r) { return r.json(); }).then(function(d) {
-        toast(d.code === 200 ? "已推送到微信" : ("推送失败: " + (d.msg || "")));
-      }).catch(function() { toast("网络请求失败"); });
-    }
 
     function openBackup() { document.getElementById("backup-text").value = JSON.stringify({ followups: followups, todos: todos, infos: infos }); document.getElementById("backup-modal").classList.add("show"); }
     function copyBackup() { copyText(document.getElementById("backup-text").value, "已复制备份"); }
