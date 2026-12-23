@@ -502,6 +502,11 @@
       }
     }
     function splitText(raw) { return raw.split(/[，,；;\n]+/).map(function(s) { return s.trim(); }).filter(Boolean); }
+    function copyInfoById(id) {
+  var item = infos.find(function(x) { return x.id === id; });
+  if (!item || !item.text) return toast("没有可复制的内容");
+  copyText(item.text, "已复制内容，可直接发客户");
+}
     function copyText(text, label) {
       label = label || "已复制内容";
       if (!text) return toast("没有可复制的内容");
@@ -776,7 +781,7 @@
           + '<span class="inline-time">· ' + escapeHtml(x.time || "") + '</span></div>'
           + '<div class="item-sub"><a href="javascript:void(0)" onclick="toggleInfoExpand(' + x.id + ')" style="color:var(--primary);text-decoration:none;">' + (isOpen ? "收起内容" : "点开查看内容") + '</a></div>'
           + boxHtml + '</div><div class="item-ops">'
-          + '<button class="mini-btn copy" onclick="copyText(\'' + escapeAttr(x.text || "") + '\', \'已复制内容，可直接发客户\')">复制内容</button>'
+          + + '<button class="mini-btn copy" onclick="copyInfoById(' + x.id + ')">复制内容</button>'
           + '<button class="mini-btn edit" onclick="openEditModal(\'info\', ' + x.id + ')">编辑</button>'
           + '<button class="mini-btn wx" onclick="pushWx(\'' + escapeAttr(x.title || "重要信息") + '\', \'' + escapeAttr(x.text || "") + '\')">微信</button>'
           + '<button class="mini-btn del" onclick="delInfo(' + x.id + ')">删</button>'
