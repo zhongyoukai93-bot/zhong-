@@ -117,6 +117,7 @@
     textarea { resize: vertical; min-height: 64px; }
     textarea:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(109,40,217,0.14); }
     .stack-gap { display: flex; flex-direction: column; gap: 8px; }
+    .field-label { font-size: 12px; font-weight: 600; color: #4c1d95; margin-bottom: 3px; }
     .input-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; flex-wrap: wrap; }
     .hint { font-size: 12px; color: var(--muted); }
     .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -230,11 +231,20 @@
             <span class="card-title">重点跟进 · 持续盯盘</span>
             <button class="link-btn" onclick="fillFuDemo()">填入示例</button>
           </div>
-          <textarea id="fu-input" placeholder="输入客户与下次联系节点，逗号/分号/换行可拆多条&#10;例：A客户 明天上午联系确认项目进程，B客户 下周二核对报价"></textarea>
+          <div class="stack-gap">
+            <div>
+              <div class="field-label">客户名称</div>
+              <input id="fu-customer-input" type="text" placeholder="如：泓冠孙总、青海禹辰水利 刘总" />
+            </div>
+            <div>
+              <div class="field-label">描述</div>
+              <textarea id="fu-goal-input" placeholder="如：1月中旬询问项目进展，12月23号回访确认方案"></textarea>
+            </div>
+          </div>
           <div class="input-foot">
-            <span class="hint">支持随时编辑 · 成交直接删单</span>
+            <span class="hint">分两层录入 · 成交直接删单</span>
             <div class="btn-group">
-              <button class="btn" onclick="document.getElementById('fu-input').value=''">清空</button>
+              <button class="btn" onclick="clearFuInputs()">清空</button>
               <button class="btn btn-primary" onclick="addFollowups()">加入跟进</button>
             </div>
           </div>
@@ -518,9 +528,9 @@
         var item = followups.find(function(x) { return x.id === id; });
         if (!item) return;
         document.getElementById("edit-modal-title").textContent = "编辑重点跟进";
-        document.getElementById("edit-title-label").textContent = "客户 / 标题";
+        document.getElementById("edit-title-label").textContent = "客户名称";
         document.getElementById("edit-title-input").value = item.customer || "";
-        document.getElementById("edit-content-label").textContent = "跟进目标 / 内容";
+        document.getElementById("edit-content-label").textContent = "描述";
         document.getElementById("edit-content-input").value = item.goal || "";
         extraWrap.style.display = "block";
         document.getElementById("edit-extra-label").textContent = "下次联系时间";
@@ -580,23 +590,29 @@
       toast("已保存修改");
     }
 
-    function fillFuDemo() { document.getElementById("fu-input").value = "A客户 明天上午联系确认项目进程，B客户 下周二核对报价"; }
+    function fillFuDemo() {
+      document.getElementById("fu-customer-input").value = "泓冠孙总";
+      document.getElementById("fu-goal-input").value = "1月中旬询问项目进展";
+    }
+    function clearFuInputs() {
+      document.getElementById("fu-customer-input").value = "";
+      document.getElementById("fu-goal-input").value = "";
+    }
     function addFollowups() {
-      var raw = document.getElementById("fu-input").value.trim();
-      if (!raw) return toast("先输入客户跟进内容");
-      var parts = splitText(raw);
+      var customer = document.getElementById("fu-customer-input").value.trim();
+      var goal = document.getElementById("fu-goal-input").value.trim();
+      if (!customer && !goal) return toast("先填客户名称或描述");
       var def = new Date(Date.now() + 86400000); def.setHours(9, 30, 0, 0);
-      parts.forEach(function(p, i) {
-        var whoMatch = p.match(/^([A-Za-z0-9\u4e00-\u9fa5]{1,10}(客户|公司|总|姐|哥|项目)?)/);
-        var customer = whoMatch ? whoMatch[0] : ("客户" + (i + 1));
-        followups.unshift({
-          id: Date.now() + i, customer: customer, goal: p,
-          nextAt: toLocalInputValue(def), calAdded: false,
-          logs: [{ time: formatFriendlyTime(new Date().toISOString()), note: "新建跟进" }]
-        });
+      followups.unshift({
+        id: Date.now(),
+        customer: customer || "未命名客户",
+        goal: goal || "待补充跟进情况",
+        nextAt: toLocalInputValue(def),
+        calAdded: false,
+        logs: [{ time: formatFriendlyTime(new Date().toISOString()), note: "新建跟进" }]
       });
-      document.getElementById("fu-input").value = "";
-      saveData(); renderFollowups(); toast("已加入 " + parts.length + " 条重点跟进");
+      clearFuInputs();
+      saveData(); renderFollowups(); toast("已加入重点跟进");
     }
     function setFuFilter(f, btn) {
       currentFuFilter = f;
