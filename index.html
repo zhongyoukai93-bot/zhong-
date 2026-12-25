@@ -257,6 +257,7 @@
               <button class="pill" onclick="setFuFilter('today', this)">今天/已到期</button>
               <button class="pill" onclick="setFuFilter('uncal', this)">未设日历</button>
             </div>
+            <input id="fu-search" class="search-input" type="text" placeholder="搜客户 / 项目查重..." oninput="renderFollowups()" />
           </div>
           <div class="list" id="fu-list"></div>
         </div>
@@ -691,8 +692,21 @@
       if (currentFuFilter === "today") rows = rows.filter(function(x) { return x.nextAt && new Date(x.nextAt) <= endOfToday; });
       else if (currentFuFilter === "uncal") rows = rows.filter(function(x) { return !x.calAdded; });
 
+      var rawQ = (document.getElementById("fu-search") ? document.getElementById("fu-search").value : "").trim().toLowerCase();
+      var terms = rawQ ? rawQ.split(/\s+/).filter(Boolean) : [];
+      if (terms.length) {
+        rows = rows.filter(function(x) {
+          var logText = Array.isArray(x.logs) ? x.logs.map(function(l) { return l.note || ""; }).join(" ") : "";
+          var hay = ((x.customer || "") + " " + (x.goal || "") + " " + logText).toLowerCase();
+          return terms.every(function(term) { return hay.indexOf(term) !== -1; });
+        });
+      }
+
       var list = document.getElementById("fu-list");
-      if (!rows.length) { list.innerHTML = '<div class="empty">暂无重点跟进客户</div>'; return; }
+      if (!rows.length) {
+        list.innerHTML = '<div class="empty">' + (terms.length ? "没有匹配的跟进客户" : "暂无重点跟进客户") + '</div>';
+        return;
+      }
 
       list.innerHTML = rows.map(function(x) {
         var isOpen = !!expandedLogs[x.id];
